@@ -10,7 +10,7 @@ type Club = { id: string; name: string; slug: string; status: string; visibility
 export default function OwnerControls({ profile, users, clubs }: { profile: Profile | null; users: Profile[]; clubs: Club[] }) {
   const router = useRouter()
   const [displayName, setDisplayName] = useState(profile?.display_name ?? '')
-  const [username, setUsername] = useState(profile?.username ?? '')
+  const [username, setUsername] = useState(profile?.username?.startsWith('user_') ? '' : (profile?.username ?? ''))
   const [avatarUrl, setAvatarUrl] = useState(profile?.avatar_url ?? '')
   const [bio, setBio] = useState(profile?.bio ?? '')
   const [profileNotice, setProfileNotice] = useState('')
@@ -76,7 +76,7 @@ export default function OwnerControls({ profile, users, clubs }: { profile: Prof
       <div className="mb-5"><p className="text-xs font-black uppercase tracking-[.2em] text-lime-300">Account settings</p><h2 className="mt-2 text-2xl font-black">Super Admin profile</h2><p className="mt-1 text-sm text-zinc-400">Manage the public profile connected to your owner account.</p></div>
       <form onSubmit={saveProfile} className="grid gap-4 md:grid-cols-2">
         <label className="text-sm text-zinc-300">Display name<input value={displayName} onChange={e=>setDisplayName(e.target.value)} maxLength={60} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white" placeholder="Your display name"/></label>
-        <label className="text-sm text-zinc-300">Username<input value={username} onChange={e=>setUsername(e.target.value)} maxLength={24} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white" placeholder="your_username"/></label>
+        <label className="text-sm text-zinc-300">Username<input value={username} onChange={e=>setUsername(e.target.value)} maxLength={24} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white" placeholder="Choose a public username"/></label>
         <label className="text-sm text-zinc-300 md:col-span-2">Profile photo URL<input value={avatarUrl} onChange={e=>setAvatarUrl(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white" placeholder="https://…"/></label>
         <label className="text-sm text-zinc-300 md:col-span-2">Bio<textarea value={bio} onChange={e=>setBio(e.target.value)} maxLength={280} rows={3} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-white" placeholder="A short profile description"/></label>
         <div className="flex flex-wrap items-center gap-3 md:col-span-2"><button disabled={savingProfile} className="rounded-xl bg-lime-300 px-5 py-3 font-bold text-black disabled:opacity-50">{savingProfile ? 'Saving…' : 'Save profile'}</button><span role="status" className="text-sm text-zinc-400">{profileNotice}</span></div>
