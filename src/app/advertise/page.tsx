@@ -1,5 +1,29 @@
 import Link from 'next/link'
 import {createClient} from '@/lib/supabase/server'
-import {redirect} from 'next/navigation'
-async function submitEnquiry(fd:FormData){'use server';const db=await createClient();const contact_name=String(fd.get('contact_name')||'').trim(),business_name=String(fd.get('business_name')||'').trim(),email=String(fd.get('email')||'').trim(),phone=String(fd.get('phone')||'').trim(),campaign_details=String(fd.get('campaign_details')||'').trim(),raw=String(fd.get('budget')||''),requested_budget_kes=raw?Number(raw):null;if(contact_name.length<2||business_name.length<2||!email.includes('@')||campaign_details.length<10||campaign_details.length>3000||requested_budget_kes!==null&&(!Number.isInteger(requested_budget_kes)||requested_budget_kes<1))redirect('/advertise?error=details');const{error}=await(db as any).from('advertiser_enquiries').insert({contact_name,business_name,email,phone:phone||null,campaign_details,requested_budget_kes});if(error)redirect('/advertise?error=submit');redirect('/advertise?sent=1')}
-export default async function AdvertisePage({searchParams}:{searchParams:Promise<{sent?:string;error?:string}>}){const q=await searchParams;return <main className="mx-auto min-h-screen max-w-2xl px-5 py-12"><Link href="/" className="text-sm text-lime-300">← Nightlife KE</Link><p className="mt-10 text-xs font-bold uppercase tracking-widest text-lime-300">Partner with Imfezi Solutions</p><h1 className="mt-3 text-4xl font-black">Advertise on Nightlife KE</h1><p className="mt-4 leading-7 text-zinc-400">Reach adults using small sponsored banner placements. Send a campaign enquiry and Imfezi will contact you with availability and pricing.</p>{q.sent&&<p className="mt-6 rounded-xl border border-lime-300/20 p-4 text-lime-200">Thanks. Your enquiry has been received.</p>}{q.error&&<p className="mt-6 text-sm text-red-300">Please check your details and try again.</p>}<form action={submitEnquiry} className="glass mt-8 space-y-4 rounded-3xl p-6"><label className="block text-sm">Your name<input required name="contact_name" minLength={2} maxLength={100} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><label className="block text-sm">Business / brand<input required name="business_name" minLength={2} maxLength={150} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><label className="block text-sm">Email<input required type="email" name="email" className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><label className="block text-sm">Phone (optional)<input name="phone" className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><label className="block text-sm">Campaign details<textarea required name="campaign_details" minLength={10} maxLength={3000} rows={4} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><label className="block text-sm">Indicative budget in KES (optional)<input name="budget" type="number" min="1" step="1" className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 p-3"/></label><button className="w-full rounded-xl bg-lime-300 px-5 py-4 font-bold text-black">Send advertising enquiry</button><p className="text-xs text-zinc-500">Submitting permits Imfezi Solutions to contact you about this request.</p></form></main>}
+
+export default async function AdvertisePage(){
+  const supabase=await createClient()
+  const db=supabase as any
+  const {data:officialId}=await db.rpc('get_official_profile_id')
+  const {data:official}=officialId
+    ? await db.from('profiles').select('username,display_name').eq('id',officialId).maybeSingle()
+    : {data:null}
+  const messageHref=official?.username
+    ? `/profile/${encodeURIComponent(official.username)}`
+    : '/login'
+
+  return <main className="mx-auto min-h-screen max-w-2xl px-5 py-12">
+    <Link href="/" className="text-sm text-lime-300">← Nightlife KE</Link>
+    <p className="mt-10 text-xs font-bold uppercase tracking-widest text-lime-300">Partner with Imfezi Solutions</p>
+    <h1 className="mt-3 text-4xl font-black">Advertise on Nightlife KE</h1>
+    <p className="mt-4 leading-7 text-zinc-400">Reach adults using sponsored placements on Nightlife KE. To discuss a campaign, message the official Imfezi account directly on Nightlife KE.</p>
+    <section className="glass mt-8 rounded-3xl p-6 sm:p-8">
+      <p className="text-sm font-semibold text-lime-200">Advertising enquiries</p>
+      <h2 className="mt-2 text-2xl font-black">Talk to Imfezi directly</h2>
+      <p className="mt-3 leading-7 text-zinc-400">Send us a DM with your brand, the kind of promotion you have in mind and your preferred campaign dates. We’ll discuss available placements, pricing and payment with you privately.</p>
+      <Link href={messageHref} className="mt-7 inline-flex w-full items-center justify-center rounded-xl bg-lime-300 px-5 py-4 font-bold text-black hover:bg-lime-200">DM Imfezi to advertise</Link>
+      <p className="mt-4 text-xs leading-5 text-zinc-500">You’ll need to sign in to Nightlife KE to send a private message. Advertising payments are arranged directly with Imfezi; there is no advertising checkout on this page.</p>
+    </section>
+    <p className="mt-8 text-sm text-zinc-500">Nightlife KE is a product of Imfezi Solutions.</p>
+  </main>
+}
