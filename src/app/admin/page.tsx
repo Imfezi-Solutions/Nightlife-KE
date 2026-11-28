@@ -9,6 +9,7 @@ import AdminRevenue from './revenue-controls'
 import AdminPostModeration from './post-moderation'
 import DatabaseExport from './database-export'
 import DeletionRequests from './deletion-requests'
+import DatabaseSnapshot from './database-snapshot'
 
 export default async function AdminPage(){
  const supabase=await createClient()
@@ -67,6 +68,7 @@ export default async function AdminPage(){
      <AdminPostModeration />
      <DatabaseExport />
      <DeletionRequests />
+     <DatabaseSnapshot />
     </>
    )}
   {canReview&&<section className="mt-10"><h2 className="mb-4 text-2xl font-black">Moderation queue</h2><ReportReview reports={reports??[]}/></section>}
