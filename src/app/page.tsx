@@ -2,16 +2,16 @@ import Link from 'next/link'
 import type { Metadata } from 'next'
 
 export const metadata: Metadata = {
-  title: 'Meet People & Explore Virtual Clubs Across Kenya',
-  description: 'Discover Nightlife KE: meet new people, find communities, join immersive 3D virtual clubs, enjoy DJ sets and attend social events across Kenya. Adults 18+ only.',
+  title: 'Meet People Without Sharing Your Number',
+  description: 'Meet people without swapping phone numbers. Discover profiles, chat privately, share photos and posts, and connect across Kenya. Adults 18+ only.',
   alternates: { canonical: '/' },
-  openGraph: { title: 'Meet People & Explore Virtual Clubs Across Kenya', description: 'Find your people, discover communities and experience immersive virtual nightlife across Kenya. 18+ only.', url: 'https://nightlife.co.ke/', type: 'website' },
+  openGraph: { title: 'Meet People & Explore Virtual Clubs Across Kenya', description: 'Connect without swapping numbers, discover communities and experience immersive virtual nightlife across Kenya. 18+ only.', url: 'https://nightlife.co.ke/', type: 'website' },
 }
 
 const pillars = [
-  { number: '01', title: 'Find your people', body: 'Discover people, communities and public clubs across all 47 counties — not just your hometown.' },
-  { number: '02', title: 'Build your circle', body: 'Join communities, meet members, bring friends along and create a place for your own crowd.' },
-  { number: '03', title: 'Share experiences', body: 'Catch live events, conversations, DJ sets and nights out inside immersive virtual venues.' },
+  { number: '01', title: 'Find your people', body: 'Find people by interests and profiles. Start conversations inside Nightlife KE instead of giving out your phone number.' },
+  { number: '02', title: 'Chat and stay connected', body: 'Use private messages, follow people and get back to conversations without sharing personal contact details.' },
+  { number: '03', title: 'Share like Instagram', body: 'Upload your own profile photo, publish pictures and updates, react, comment and build your community.' },
 ]
 
 export default function HomePage() {
@@ -27,8 +27,8 @@ export default function HomePage() {
     <section className="relative mx-auto grid min-h-[78vh] max-w-7xl items-center gap-12 px-6 py-16 lg:grid-cols-[1.05fr_.95fr]">
       <div>
         <p className="mb-6 inline-flex rounded-full border border-lime-300/25 bg-lime-300/10 px-4 py-2 text-xs font-semibold uppercase tracking-[.22em] text-lime-200">Kenya's social world · 18+</p>
-        <h1 className="max-w-3xl text-6xl font-black leading-[.98] tracking-[-.06em] sm:text-7xl lg:text-8xl">Find your<br/><span className="text-lime-300">people.</span></h1>
-        <p className="mt-8 max-w-xl text-lg leading-8 text-zinc-300">A social platform for meeting people, finding your crowd and sharing experiences across Kenya. From everyday connections to unforgettable nights inside virtual clubs.</p>
+        <h1 className="max-w-3xl text-6xl font-black leading-[.98] tracking-[-.06em] sm:text-7xl lg:text-8xl">Meet people.<br/><span className="text-lime-300">Keep your number.</span></h1>
+        <p className="mt-8 max-w-xl text-lg leading-8 text-zinc-300">Meet and talk to people across Kenya without handing out your phone number. Build your profile, share photos, message privately and keep the conversation in one place. Virtual clubs are an optional extra.</p>
         <div className="mt-10 flex flex-wrap gap-4"><Link href="/login" className="rounded-full bg-lime-300 px-7 py-4 font-bold text-black transition hover:bg-lime-200">Join the community <span aria-hidden>↗</span></Link><Link href="/discover" className="rounded-full border border-white/15 px-7 py-4 font-semibold text-white hover:border-white/40">Explore clubs</Link></div>
         <p className="mt-7 text-xs tracking-wide text-zinc-500">18+ ONLY · Built for connection across all 47 counties</p>
       </div>
