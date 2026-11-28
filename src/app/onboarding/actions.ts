@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
@@ -24,5 +25,12 @@ export async function saveProfile(formData: FormData) {
   }
   const { error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
   if (error) redirect('/onboarding?error=save')
+  const cookieStore = await cookies()
+  const referralCode = cookieStore.get('nightlife_ref')?.value
+  if (referralCode) {
+    const { data: affiliate } = await (supabase as any).from('affiliate_links').select('id').eq('code', referralCode).eq('active', true).maybeSingle()
+    if (affiliate) await (supabase as any).from('affiliate_signups').upsert({ affiliate_link_id: affiliate.id, user_id: claimsData.claims.sub }, { onConflict: 'affiliate_link_id,user_id' })
+    cookieStore.delete('nightlife_ref')
+  }
   redirect('/community')
 }
