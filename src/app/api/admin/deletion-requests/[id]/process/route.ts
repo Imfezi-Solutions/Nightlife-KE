@@ -30,7 +30,7 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
  if(assurance?.currentLevel!=='aal2')return NextResponse.json({error:'Complete administrator MFA before processing deletion.'},{status:403})
  const{data:assignment}=await session.from('platform_admins').select('role').eq('user_id',actorId).maybeSingle()
  if(assignment?.role!=='super_admin')return NextResponse.json({error:'Super Admin access required.'},{status:403})
- const admin=createAdminClient()
+ const admin=createAdminClient() as any
  const{data:request,error:requestError}=await admin.from('account_deletion_requests').select('id,user_id,reason,status').eq('id',id).maybeSingle()
  if(requestError||!request)return NextResponse.json({error:'Deletion request not found.'},{status:404})
  if(request.user_id===actorId)return NextResponse.json({error:'The owner account cannot be deleted through this workflow.'},{status:400})
