@@ -1,0 +1,3 @@
+import {NextRequest,NextResponse} from 'next/server'
+import {createClient} from '@/lib/supabase/server'
+export async function GET(request:NextRequest,{params}:{params:Promise<{code:string}>}){const{code}=await params,db=await createClient(),{data:link}=await(db as any).from('affiliate_links').select('id,active').eq('code',code).maybeSingle();if(link?.active)await(db as any).from('affiliate_visits').insert({affiliate_link_id:link.id,landing_path:'/'});const destination=new URL('/community',request.url);if(link?.active)destination.searchParams.set('ref',code);return NextResponse.redirect(destination)}
