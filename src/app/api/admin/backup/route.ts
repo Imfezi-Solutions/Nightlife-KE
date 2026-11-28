@@ -35,7 +35,8 @@ export async function GET() {
 
   const db = supabase as any
   const results = await Promise.all(TABLES.map(async (table) => {
-    const { data, error } = await db.from(table).select('*').order('created_at', { ascending: true }).limit(10000)
+    const orderColumn = table === 'affiliate_signups' ? 'signed_up_at' : 'created_at'
+    const { data, error } = await db.from(table).select('*').order(orderColumn, { ascending: true }).limit(10000)
     if (error) throw new Error('Could not export ' + table + ': ' + error.message)
     return [table, data ?? []] as const
   }))
