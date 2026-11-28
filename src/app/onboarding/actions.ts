@@ -12,7 +12,17 @@ export async function saveProfile(formData: FormData) {
   const supabase = await createClient()
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims()
   if (claimsError || !claimsData?.claims?.sub) redirect('/login')
-  const { error } = await supabase.from('profiles').update({ ...parsed.data, updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
+  const avatar = formData.get('avatar')
+  let avatar_url: string | undefined
+  if (avatar instanceof File && avatar.size > 0) {
+    if (!['image/jpeg','image/png','image/webp'].includes(avatar.type) || avatar.size > 5 * 1024 * 1024) redirect('/onboarding?error=avatar')
+    const ext = avatar.type === 'image/png' ? 'png' : avatar.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `${claimsData.claims.sub}/avatars/${crypto.randomUUID()}.${ext}`
+    const { error: uploadError } = await supabase.storage.from('social-media').upload(path, avatar, { contentType: avatar.type, upsert: false })
+    if (uploadError) redirect('/onboarding?error=avatar')
+    avatar_url = supabase.storage.from('social-media').getPublicUrl(path).data.publicUrl
+  }
+  const { error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
   if (error) redirect('/onboarding?error=save')
   redirect('/community')
 }
