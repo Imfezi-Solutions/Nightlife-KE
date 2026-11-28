@@ -5,6 +5,7 @@ import AdminMfaSetup from './role-management'
 import ReportReview from './report-review'
 import MusicReview from './music-review'
 import OwnerControls from './owner-controls'
+import AdminRevenue from './revenue-controls'
 
 export default async function AdminPage(){
  const supabase=await createClient()
@@ -59,6 +60,7 @@ export default async function AdminPage(){
       {adminProfile?.username && <Link href={`/profile/${adminProfile.username}`} className="mt-4 inline-flex rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold">View your public profile</Link>}
      </section>
      <OwnerControls profile={adminProfile as any} users={(directoryProfiles ?? []) as any} clubs={(managedClubs ?? []) as any} />
+     <AdminRevenue />
     </>
    )}
   {canReview&&<section className="mt-10"><h2 className="mb-4 text-2xl font-black">Moderation queue</h2><ReportReview reports={reports??[]}/></section>}
