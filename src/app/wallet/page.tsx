@@ -28,7 +28,7 @@ export default async function WalletPage(){
    <p className="text-xs font-bold uppercase tracking-[.2em] text-zinc-400">Available balance</p>
    <p className="mt-3 text-5xl font-black tabular-nums">{(wallet?.balance_credits??0).toLocaleString()} <span className="text-lg text-lime-200">credits</span></p>
   </section>
-  <div className="mt-7"><WalletCheckout packages={getPackages()}/></div>
+  <section className="mt-6 rounded-2xl border border-lime-300/15 bg-lime-300/[.04] p-5"><h2 className="font-bold text-lime-200">Earn credits through genuine conversations</h2><p className="mt-2 text-sm leading-6 text-zinc-300">Earn 1 credit for every 10 qualifying messages sent to accepted friends. Messages must contain at least 12 characters and be at least 30 seconds apart to count. You can earn up to 5 free credits per Kenya calendar day. Spam, repeated short messages and messages outside accepted friendships do not earn credits. Rewards are for virtual items only and cannot be withdrawn as cash.</p></section><div className="mt-7"><WalletCheckout packages={getPackages()}/></div>
   <section className="mt-8">
    <h2 className="text-xl font-bold">Recent transactions</h2>
    <div className="mt-4 overflow-hidden rounded-2xl border border-white/10">
