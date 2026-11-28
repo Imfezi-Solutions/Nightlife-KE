@@ -7,6 +7,7 @@ import MusicReview from './music-review'
 import OwnerControls from './owner-controls'
 import AdminRevenue from './revenue-controls'
 import AdminPostModeration from './post-moderation'
+import DeletionRequests from './deletion-requests'
 
 export default async function AdminPage(){
  const supabase=await createClient()
@@ -63,6 +64,7 @@ export default async function AdminPage(){
      <OwnerControls profile={adminProfile as any} users={(directoryProfiles ?? []) as any} clubs={(managedClubs ?? []) as any} />
      <AdminRevenue />
      <AdminPostModeration />
+     <DeletionRequests />
     </>
    )}
   {canReview&&<section className="mt-10"><h2 className="mb-4 text-2xl font-black">Moderation queue</h2><ReportReview reports={reports??[]}/></section>}
