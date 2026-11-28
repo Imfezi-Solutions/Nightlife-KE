@@ -41,6 +41,12 @@ export async function POST(_request:Request,{params}:{params:Promise<{id:string}
  const{error:statusError}=await admin.from('account_deletion_requests').update({status:'completed',updated_at:now}).eq('id',request.id)
  if(statusError)return NextResponse.json({error:'Could not update deletion request. No account was deleted.'},{status:500})
  try{
+  const{data:officialId,error:officialError}=await admin.rpc('get_official_profile_id')
+  if(officialError||!officialId)throw new Error('Official owner account could not be resolved; no account data was deleted.')
+  const{error:clubsError}=await admin.from('clubs').update({created_by:officialId}).eq('created_by',request.user_id)
+  if(clubsError)throw clubsError
+  const{error:djError}=await admin.from('dj_queue').update({added_by:officialId}).eq('added_by',request.user_id)
+  if(djError)throw djError
   await removeUserFiles(admin,request.user_id)
   const{error:deleteError}=await admin.auth.admin.deleteUser(request.user_id)
   if(deleteError)throw deleteError
