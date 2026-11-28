@@ -7,6 +7,7 @@ import MusicReview from './music-review'
 import OwnerControls from './owner-controls'
 import AdminRevenue from './revenue-controls'
 import AdminPostModeration from './post-moderation'
+import DatabaseExport from './database-export'
 import DeletionRequests from './deletion-requests'
 
 export default async function AdminPage(){
@@ -64,6 +65,7 @@ export default async function AdminPage(){
      <OwnerControls profile={adminProfile as any} users={(directoryProfiles ?? []) as any} clubs={(managedClubs ?? []) as any} />
      <AdminRevenue />
      <AdminPostModeration />
+     <DatabaseExport />
      <DeletionRequests />
     </>
    )}
