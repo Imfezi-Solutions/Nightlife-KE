@@ -54,8 +54,15 @@ export default function AppNavigation() {
 
   if (!member || ['/login', '/age-gate', '/verify-age', '/onboarding'].some(p => pathname.startsWith(p))) return null
 
-  const links = [...groups]
-  if (member.username) links[2].links.splice(1, 0, { href: '/profile/' + member.username, label: 'My profile' })
+  // Build a fresh menu tree on every render. Never mutate the shared module-level
+  // groups array: doing so duplicated the profile link on each render and pushed
+  // the other menu entries out of view.
+  const links = groups.map((group, index) => ({
+    ...group,
+    links: index === 2 && member.username
+      ? [group.links[0], { href: '/profile/' + member.username, label: 'My profile' }, ...group.links.slice(1)]
+      : [...group.links],
+  }))
 
   async function signOut() {
     setBusy(true)
