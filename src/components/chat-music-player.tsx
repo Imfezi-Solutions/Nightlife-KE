@@ -1,8 +1,10 @@
 'use client'
 
 import {useEffect,useRef,useState} from 'react'
+import {usePathname} from 'next/navigation'
 
 export default function ChatMusicPlayer(){
+ const pathname=usePathname()
  const input=useRef<HTMLInputElement>(null),audio=useRef<HTMLAudioElement>(null)
  const [url,setUrl]=useState(''),[name,setName]=useState(''),[playing,setPlaying]=useState(false)
  const [volume,setVolume]=useState(0.65),[position,setPosition]=useState(0),[duration,setDuration]=useState(0),[minimized,setMinimized]=useState(false)
@@ -20,6 +22,8 @@ export default function ChatMusicPlayer(){
   else{try{await audio.current.play();setPlaying(true)}catch{setPlaying(false)}}
  }
  function seek(value:number){if(audio.current&&Number.isFinite(value)){audio.current.currentTime=value;setPosition(value)}}
+ // Messaging should have a clean, unobstructed conversation view.
+ if(pathname.startsWith('/messages'))return null
  if(!url)return <div className="fixed bottom-4 right-4 z-[80] flex items-center gap-2 rounded-full border border-fuchsia-300/20 bg-[#11131b]/95 p-2 pl-4 text-white shadow-xl backdrop-blur"><span className="text-xs text-zinc-300">Music while you chat</span><button type="button" onClick={()=>input.current?.click()} className="rounded-full bg-fuchsia-300 px-4 py-2 text-xs font-bold text-black">Choose music</button><input ref={input} type="file" accept="audio/*" className="hidden" onChange={e=>choose(e.target.files?.[0])}/></div>
  return <aside className="fixed bottom-3 left-3 right-3 z-[80] mx-auto max-w-3xl rounded-2xl border border-fuchsia-300/20 bg-[#11131b]/95 p-3 text-white shadow-2xl backdrop-blur">
   <audio ref={audio} src={url} onTimeUpdate={()=>setPosition(audio.current?.currentTime||0)} onLoadedMetadata={()=>setDuration(audio.current?.duration||0)} onEnded={()=>setPlaying(false)} onPause={()=>setPlaying(false)} onPlay={()=>setPlaying(true)}/>
