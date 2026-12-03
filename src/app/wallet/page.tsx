@@ -23,7 +23,7 @@ export default async function WalletPage(){
  ])
  return <main className="mx-auto min-h-screen max-w-4xl px-4 py-8 sm:px-6">
   <Link href="/discover" className="text-sm text-zinc-400 hover:text-white">← Back to discovery</Link>
-  <header className="mt-8"><p className="text-xs font-black uppercase tracking-[.25em] text-lime-300">Nightlife KE wallet</p><h1 className="mt-2 text-4xl font-black">Your credits</h1><p className="mt-2 text-sm text-zinc-400">Manage your balance and review purchases.</p></header>
+  
   <section className="mt-7 rounded-3xl border border-lime-300/20 bg-gradient-to-br from-lime-300/10 to-violet-500/10 p-7">
    <p className="text-xs font-bold uppercase tracking-[.2em] text-zinc-400">Available balance</p>
    <p className="mt-3 text-5xl font-black tabular-nums">{(wallet?.balance_credits??0).toLocaleString()} <span className="text-lg text-lime-200">credits</span></p>
