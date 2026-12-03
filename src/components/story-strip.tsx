@@ -1,24 +1,29 @@
 'use client'
 
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { createClient } from '@/lib/supabase/client'
 import { createStoryAction, deleteStoryAction } from '@/app/stories/actions'
 
 type Story = {
-  id: string
-  user_id: string
-  body: string
-  media_url: string | null
-  media_type: 'image' | 'video' | null
-  visibility: string
-  created_at: string
+  id: string; user_id: string; body: string; media_url: string | null
+  media_type: 'image' | 'video' | null; visibility: string; created_at: string
   expires_at: string
   profile?: { username: string; display_name: string | null; avatar_url: string | null } | null
 }
 
 export default function StoryStrip({ stories, currentUserId }: { stories: Story[]; currentUserId: string }) {
+  const router = useRouter()
   const [activeUser, setActiveUser] = useState<string | null>(null)
   const [activeIndex, setActiveIndex] = useState(0)
   const [composerOpen, setComposerOpen] = useState(false)
+  useEffect(() => {
+    const supabase = createClient()
+    const channel = supabase.channel('stories-live:' + currentUserId)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'social_stories' }, () => router.refresh())
+      .subscribe()
+    return () => { void supabase.removeChannel(channel) }
+  }, [currentUserId, router])
   const grouped = useMemo(() => {
     const map = new Map<string, Story[]>()
     for (const story of stories) map.set(story.user_id, [...(map.get(story.user_id) || []), story])
@@ -29,14 +34,10 @@ export default function StoryStrip({ stories, currentUserId }: { stories: Story[
   const open = (userId: string) => { setActiveUser(userId); setActiveIndex(0) }
   const advance = () => {
     if (activeIndex + 1 < activeStories.length) setActiveIndex(activeIndex + 1)
-    else {
-      const next = grouped.findIndex(([id]) => id === activeUser) + 1
-      if (next < grouped.length) open(grouped[next][0])
-      else setActiveUser(null)
-    }
+    else { const next = grouped.findIndex(([id]) => id === activeUser) + 1; if (next < grouped.length) open(grouped[next][0]); else setActiveUser(null) }
   }
   return <section className="glass rounded-2xl p-4" aria-label="Stories">
-    <div className="mb-3 flex items-center justify-between"><div><h2 className="font-bold">Stories & status</h2><p className="text-xs text-zinc-500">Disappear after 24 hours</p></div><button type="button" onClick={() => setComposerOpen(!composerOpen)} className="rounded-full bg-lime-300 px-3 py-2 text-xs font-bold text-black">{composerOpen ? 'Close' : '+ Add story'}</button></div>
+    <div className="mb-3 flex items-center justify-between"><div><h2 className="font-bold">Stories & status</h2><p className="text-xs text-zinc-500">Disappear after 24 hours · Updates live</p></div><button type="button" onClick={() => setComposerOpen(!composerOpen)} className="rounded-full bg-lime-300 px-3 py-2 text-xs font-bold text-black">{composerOpen ? 'Close' : '+ Add story'}</button></div>
     {composerOpen && <form action={createStoryAction} className="mb-4 space-y-3 rounded-xl border border-white/10 bg-black/20 p-3">
       <textarea name="body" maxLength={500} rows={3} placeholder="Share a moment or status…" className="w-full rounded-xl border border-white/10 bg-black/30 px-3 py-2 text-sm" />
       <label className="block text-xs text-zinc-400">Add a photo or short video <input name="media" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime" className="mt-2 block w-full text-xs" /></label>

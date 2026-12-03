@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/lib/supabase/server'
+import { sendPushToUser } from '@/lib/push'
 import { revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 
@@ -37,6 +38,20 @@ export async function createStoryAction(formData: FormData) {
     visibility, expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
   })
   if (error) redirect('/community?storyError=save')
+
+  // Notify followers in-app and through push; story visibility is enforced again by RLS.
+  const { data: followers } = await db.from('social_follows').select('follower_id').eq('following_id', userId).limit(500)
+  const recipients = (followers || []).map((row: { follower_id: string }) => row.follower_id).filter((id: string) => id !== userId)
+  if (recipients.length) {
+    const { data: profile } = await db.from('profiles').select('display_name,username').eq('id', userId).maybeSingle()
+    const actor = profile?.display_name || profile?.username || 'Someone you follow'
+    await db.from('social_notifications').insert(recipients.map((id: string) => ({
+      user_id: id, actor_id: userId, kind: 'story', title: 'New story', body: actor + ' shared a new story.', href: '/community',
+    })))
+    await Promise.all(recipients.map((id: string) => sendPushToUser(db, id, {
+      title: 'New story on Nightlife KE', body: actor + ' shared a new story.', url: '/community', tag: 'story-' + userId,
+    })))
+  }
   revalidatePath('/community')
   redirect('/community?storyPosted=1')
 }
