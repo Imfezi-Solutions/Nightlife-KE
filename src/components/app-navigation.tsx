@@ -60,7 +60,7 @@ export default function AppNavigation() {
           router.refresh()
         })
         .on('postgres_changes', { event: 'UPDATE', schema: 'public', table: 'social_notifications', filter: 'user_id=eq.' + userId }, () => {
-          void supabase.from('social_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null).then(({ count: next }) => setUnread(next ?? 0))
+          void db.from('social_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null).then(({ count: next }) => setUnread(next ?? 0))
         })
         .subscribe()
     })
