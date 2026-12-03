@@ -15,7 +15,7 @@ export default async function ConfirmSignupPage({
       candidate.protocol === 'https:' &&
       candidate.hostname === 'sauyklppapnsmxcifavq.supabase.co' &&
       candidate.pathname === '/auth/v1/verify' &&
-      candidate.searchParams.get('type') === 'email' &&
+      ['signup', 'email'].includes(candidate.searchParams.get('type') ?? '') &&
       redirectTo.startsWith('https://nightlife.co.ke/auth/callback')
 
     if (valid) confirmationUrl = candidate.toString()
