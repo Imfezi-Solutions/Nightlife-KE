@@ -9,6 +9,7 @@ export default function NearbyScanner(){
  const [radius,setRadius]=useState('5')
  const [discoverable,setDiscoverable]=useState(false)
  const [loading,setLoading]=useState(false)
+ const [scanStage,setScanStage]=useState<'idle'|'locating'|'searching'>('idle')
  const [error,setError]=useState('')
  const [people,setPeople]=useState<Person[]>([])
  const [clubs,setClubs]=useState<Club[]>([])
@@ -77,15 +78,40 @@ export default function NearbyScanner(){
   setError('')
   if(!('geolocation' in navigator)){setError('This browser does not support location scanning.');return}
   setLoading(true)
-  navigator.geolocation.getCurrentPosition(async position=>{
+  setScanStage('locating')
+  try{
+   const position=await new Promise<GeolocationPosition>((resolve,reject)=>{
+    navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:60000})
+   })
+   setPermissionState('granted')
+   setLocationPrompt(false)
+   setScanStage('searching')
+   const controller=new AbortController()
+   const timeoutId=window.setTimeout(()=>controller.abort(),12000)
+   let response:Response
    try{
-    const response=await fetch('/api/nearby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:position.coords.latitude,longitude:position.coords.longitude,radiusKm:Number(radius),discoverable})})
-    const data=await response.json()
-    if(!response.ok)throw new Error(data.error||'Could not scan nearby.')
-    setPeople(data.people||[]);setClubs(data.clubs||[]);setScanned(true)
-   }catch(e){setError(e instanceof Error?e.message:'Could not scan nearby.')}
-   finally{setLoading(false)}
-  },err=>{setLoading(false);setError(err.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':'Could not get your location. Try again in an open area.')},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+    response=await fetch('/api/nearby',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({latitude:position.coords.latitude,longitude:position.coords.longitude,radiusKm:Number(radius),discoverable}),signal:controller.signal,cache:'no-store'})
+   }finally{
+    window.clearTimeout(timeoutId)
+   }
+   const data=await response.json().catch(()=>null)
+   if(!response.ok)throw new Error(data?.error||`Nearby search failed (HTTP ${response.status}). Please try again.`)
+   if(!data||!Array.isArray(data.people)||!Array.isArray(data.clubs))throw new Error('Nearby returned an unexpected response. Please try again.')
+   setPeople(data.people)
+   setClubs(data.clubs)
+   setScanned(true)
+  }catch(e){
+   if(e instanceof GeolocationPositionError){
+    setError(e.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':e.code===3?'Your phone took too long to get a location fix. Turn on device location/GPS and try again.':'Could not determine your location. Check that your phone location is on and try again.')
+   }else if(e instanceof Error&&e.name==='AbortError'){
+    setError('The nearby search took too long to respond. Your location permission is okay; please try scanning again.')
+   }else{
+    setError(e instanceof Error?e.message:'Could not scan nearby. Please try again.')
+   }
+  }finally{
+   setLoading(false)
+   setScanStage('idle')
+  }
  }
  return <div className="mt-8 space-y-8">
   {locationPrompt&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="nearby-location-title">
@@ -104,9 +130,10 @@ export default function NearbyScanner(){
    <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
     <label className="block text-sm font-semibold text-zinc-300">Search radius<select value={radius} onChange={e=>setRadius(e.target.value)} className="mt-2 w-full rounded-xl border border-white/10 bg-[#11131b] px-4 py-3"><option value="1">Within 1 km</option><option value="5">Within 5 km</option><option value="10">Within 10 km</option><option value="25">Within 25 km</option></select></label>
     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/[.03] px-4 py-3 text-sm text-zinc-200"><input type="checkbox" checked={discoverable} onChange={e=>setDiscoverable(e.target.checked)} className="h-4 w-4 accent-lime-300"/><span><b className="block">Show me nearby</b><span className="text-xs text-zinc-500">Let opted-in members see you</span></span></label>
-    <button onClick={scan} disabled={loading} className="rounded-xl bg-lime-300 px-6 py-3 font-bold text-black disabled:opacity-60">{loading?'Scanning…':'Scan nearby'}</button>
+    <button onClick={scan} disabled={loading} className="rounded-xl bg-lime-300 px-6 py-3 font-bold text-black disabled:opacity-60">{loading?(scanStage==='locating'?'Getting your location…':'Finding people & clubs…'):'Scan nearby'}</button>
    </div>
    <p className="mt-4 text-xs leading-5 text-zinc-500">Your exact location is used to calculate distances and is never shown to other members. Nearby visibility is off unless you turn it on. Presence expires after 30 minutes and is refreshed when you scan again.</p>
+   {loading&&<p className="mt-4 text-sm text-lime-200" role="status">{scanStage==='locating'?'Getting a GPS location from your phone…':'Location found. Searching for nearby people and clubs…'}</p>}
    {error&&<p role="alert" className="mt-4 rounded-xl border border-red-300/20 bg-red-300/5 p-3 text-sm text-red-200">{error}</p>}
   </section>
   {scanned&&<>
