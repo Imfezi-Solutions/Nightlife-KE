@@ -23,8 +23,8 @@ export async function saveProfile(formData: FormData) {
     if (uploadError) redirect('/onboarding?error=avatar')
     avatar_url = supabase.storage.from('social-media').getPublicUrl(path).data.publicUrl
   }
-  const { error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
-  if (error) redirect('/onboarding?error=save')
+  const { data: savedProfile, error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub).select('id,username,display_name').maybeSingle()
+  if (error || !savedProfile || savedProfile.username !== parsed.data.username || savedProfile.display_name !== parsed.data.display_name) redirect('/onboarding?error=save')
   const cookieStore = await cookies()
   const referralCode = cookieStore.get('nightlife_ref')?.value
   if (referralCode) {
