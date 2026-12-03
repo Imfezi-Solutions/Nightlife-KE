@@ -9,7 +9,8 @@ export default function PostComposer() {
   const [selectedName, setSelectedName] = useState('')
 
   function onMediaChange(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
+    const input = event.currentTarget
+    const file = input.files?.[0]
     setError('')
     setSelectedName(file?.name || '')
     if (!file || !file.type.startsWith('video/')) {
@@ -17,13 +18,13 @@ export default function PostComposer() {
       return
     }
     if (!['video/mp4', 'video/webm', 'video/quicktime'].includes(file.type)) {
-      event.target.value = ''
+      input.value = ''
       setSelectedName('')
       setError('Choose an MP4, WebM or MOV video.')
       return
     }
     if (file.size > 60 * 1024 * 1024) {
-      event.target.value = ''
+      input.value = ''
       setSelectedName('')
       setError('Videos must be 60 MB or smaller.')
       return
@@ -36,7 +37,7 @@ export default function PostComposer() {
       URL.revokeObjectURL(url)
       setChecking(false)
       if (video.duration > 60) {
-        event.target.value = ''
+        input.value = ''
         setSelectedName('')
         setError('Videos must be 60 seconds or shorter.')
       }
@@ -44,7 +45,7 @@ export default function PostComposer() {
     video.onerror = () => {
       URL.revokeObjectURL(url)
       setChecking(false)
-      event.target.value = ''
+      input.value = ''
       setSelectedName('')
       setError('This video could not be checked. Try an MP4 or WebM file.')
     }
