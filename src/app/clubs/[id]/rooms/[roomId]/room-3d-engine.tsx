@@ -1,5 +1,5 @@
 'use client'
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Clone, OrbitControls, Sparkles, Text, useAnimations, useGLTF } from '@react-three/drei'
 import type { Group } from 'three'
@@ -23,6 +23,27 @@ const choices = {
  outfit:[['neon','Neon clubwear'],['street','Streetwear'],['vip','VIP look'],['classic','Classic']],
 } as const
 const clamp = (n:number,min:number,max:number) => Math.max(min,Math.min(max,n))
+
+type AvatarModelBoundaryProps = { children: ReactNode; fallback: ReactNode }
+type AvatarModelBoundaryState = { failed: boolean }
+
+// A failed third-party GLB download must never take down the entire 3D room.
+class AvatarModelBoundary extends Component<AvatarModelBoundaryProps, AvatarModelBoundaryState> {
+ state: AvatarModelBoundaryState = { failed: false }
+ static getDerivedStateFromError(): AvatarModelBoundaryState { return { failed: true } }
+ render() { return this.state.failed ? this.props.fallback : this.props.children }
+}
+
+function FallbackAvatar() {
+ return <group>
+  <mesh position={[0,1.58,0]}><sphereGeometry args={[.22,16,16]}/><meshStandardMaterial color="#d7a27d" roughness={.8}/></mesh>
+  <mesh position={[0,1.05,0]}><capsuleGeometry args={[.25,.62,6,12]}/><meshStandardMaterial color="#8b5cf6" roughness={.7}/></mesh>
+  <mesh position={[-.31,1.08,0]} rotation={[0,0,-.16]}><capsuleGeometry args={[.09,.48,4,8]}/><meshStandardMaterial color="#d7a27d"/></mesh>
+  <mesh position={[.31,1.08,0]} rotation={[0,0,.16]}><capsuleGeometry args={[.09,.48,4,8]}/><meshStandardMaterial color="#d7a27d"/></mesh>
+  <mesh position={[-.12,.42,0]}><capsuleGeometry args={[.105,.58,4,8]}/><meshStandardMaterial color="#20243a"/></mesh>
+  <mesh position={[.12,.42,0]}><capsuleGeometry args={[.105,.58,4,8]}/><meshStandardMaterial color="#20243a"/></mesh>
+ </group>
+}
 
 function HumanModel({person,dance,seated}:{person:Avatar['person'];dance:Dance;seated:boolean}) {
  const group=useRef<Group>(null)
@@ -72,9 +93,11 @@ function Dancer({ position, avatar, me=false, hidden=false, wander=false }: { po
  const person=['sophia','daniel','priya','carlos'].includes(avatar.person)?avatar.person:'daniel'
  return <group ref={ref} position={[position.x,0,position.z]}>
   <group ref={motion}>
-   <Suspense fallback={null}>
-    <group rotation={[0,Math.PI,0]}><HumanModel person={person} dance={position.dance} seated={!!position.seated}/></group>
-   </Suspense>
+   <AvatarModelBoundary key={person} fallback={<FallbackAvatar/>}>
+    <Suspense fallback={null}>
+     <group rotation={[0,Math.PI,0]}><HumanModel person={person} dance={position.dance} seated={!!position.seated}/></group>
+    </Suspense>
+   </AvatarModelBoundary>
   </group>
   {me&&<mesh position={[0,2.05,0]}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color="#c7ff38"/></mesh>}
  </group>
