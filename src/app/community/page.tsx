@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import {redirect} from 'next/navigation'
 import {createClient} from '@/lib/supabase/server'
-import {postAction,reactionAction,commentAction,announcementAction,deletePostAction} from '@/app/social/actions'
+import {reactionAction,commentAction,announcementAction,deletePostAction} from '@/app/social/actions'
 import SponsoredBanner from '@/components/sponsored-banner'
 import PostComposer from '@/components/post-composer'
 export default async function CommunityPage(){
