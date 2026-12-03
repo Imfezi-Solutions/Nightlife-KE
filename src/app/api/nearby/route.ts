@@ -12,7 +12,7 @@ export async function POST(request: Request) {
  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90 || !Number.isFinite(longitude) || longitude < -180 || longitude > 180 || ![1,5,10,25].includes(radiusKm)) {
   return NextResponse.json({ error: 'Invalid location or search radius.' }, { status: 400 })
  }
- const { data, error } = await supabase.rpc('nearby_scan', { p_latitude: latitude, p_longitude: longitude, p_radius_km: radiusKm, p_discoverable: discoverable })
+ const { data, error } = await (supabase as any).rpc('nearby_scan', { p_latitude: latitude, p_longitude: longitude, p_radius_km: radiusKm, p_discoverable: discoverable })
  if (error) return NextResponse.json({ error: 'Nearby scan is temporarily unavailable. Please try again.' }, { status: 500 })
  return NextResponse.json({ people: data?.people ?? [], clubs: data?.clubs ?? [] }, { headers: { 'Cache-Control': 'no-store' } })
 }
