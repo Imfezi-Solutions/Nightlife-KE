@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import PwaRegister from './pwa-register'
 import CookieConsent from '@/components/cookie-consent'
 import ChatMusicPlayer from '@/components/chat-music-player'
+import AppNavigation from '@/components/app-navigation'
 import './globals.css'
 
 export const metadata: Metadata = {
@@ -22,5 +23,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#08090d', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
- return <html lang="en"><body><PwaRegister /><CookieConsent /><ChatMusicPlayer />{children}</body></html>
+ return <html lang="en"><body><PwaRegister /><CookieConsent /><ChatMusicPlayer /><AppNavigation />{children}</body></html>
 }
