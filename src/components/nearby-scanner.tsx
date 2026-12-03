@@ -46,7 +46,7 @@ export default function NearbyScanner(){
     // Show the in-app help only if Chrome permission was denied or
     // the browser could not complete the location request.
     setLocationPrompt(true)
-   },{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+   },{enableHighAccuracy:false,timeout:60000,maximumAge:120000})
   }
   navigator.permissions.query({name:'geolocation'}).then(status=>{
    if(!active)return
@@ -72,7 +72,7 @@ export default function NearbyScanner(){
    setRequestingLocation(false)
    setPermissionState(err.code===1?'denied':'prompt')
    setError(err.code===1?'Location permission was not granted. You can enable it in your browser or phone settings and try again.':'Could not get your location. Please try again.')
-  },{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+  },{enableHighAccuracy:false,timeout:60000,maximumAge:120000})
  }
  async function scan(){
   setError('')
@@ -81,7 +81,7 @@ export default function NearbyScanner(){
   setScanStage('locating')
   try{
    const position=await new Promise<GeolocationPosition>((resolve,reject)=>{
-    navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:20000,maximumAge:60000})
+    navigator.geolocation.getCurrentPosition(resolve,reject,{enableHighAccuracy:false,timeout:60000,maximumAge:120000})
    })
    setPermissionState('granted')
    setLocationPrompt(false)
@@ -103,7 +103,7 @@ export default function NearbyScanner(){
   }catch(e){
    if(e && typeof e==='object' && 'code' in e){
     const locationError=e as GeolocationPositionError
-    setError(locationError.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':locationError.code===3?'Your phone took too long to get a location fix. Turn on device location/GPS and try again.':'Could not determine your location. Check that your phone location is on and try again.')
+    setError(locationError.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':locationError.code===3?'Your phone has not returned a location yet. Move near a window or outdoors, make sure Location is on, then try again. You can also wait a little longer for GPS.':'Could not determine your location. Check that your phone location is on and try again.')
    }else if(e instanceof Error&&e.name==='AbortError'){
     setError('The nearby search took too long to respond. Your location permission is okay; please try scanning again.')
    }else{
