@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import ClubLocationFields from '@/components/club-location-fields'
 import {
   joinClubAction,
   removeClubMemberAction,
@@ -18,6 +19,9 @@ type ClubSummary = {
   visibility: string
   capacity: number
   county_id: number
+  latitude?: number | null
+  longitude?: number | null
+  location_label?: string | null
   county_name?: string
 }
 
@@ -36,7 +40,7 @@ export default async function ClubPage({
   if (!currentUserId) redirect('/login')
 
   const { data: visibleClub } = await supabase.from('clubs')
-    .select('id,name,description,visibility,capacity,county_id')
+    .select('id,name,description,visibility,capacity,county_id,latitude,longitude,location_label')
     .eq('id', id).maybeSingle()
 
   let club: ClubSummary | null = visibleClub as ClubSummary | null
@@ -128,6 +132,7 @@ export default async function ClubPage({
             <label className="text-xs font-semibold text-zinc-300">Member capacity<input name="capacity" type="number" min={2} max={30} required defaultValue={club.capacity} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm" /></label>
             <label className="text-xs font-semibold text-zinc-300">Visibility<select name="visibility" defaultValue={club.visibility} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm"><option value="public">Public</option><option value="invite_only">Private · invitation only</option></select></label>
             <label className="text-xs font-semibold text-zinc-300 sm:col-span-2">Description<textarea name="description" maxLength={500} rows={3} defaultValue={club.description ?? ''} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm" /></label>
+            <div className="sm:col-span-2"><ClubLocationFields initialLatitude={club.latitude ?? ""} initialLongitude={club.longitude ?? ""} initialLabel={club.location_label ?? ""} /></div>
             <div className="sm:col-span-2"><button className="rounded-xl bg-lime-300 px-5 py-3 text-sm font-bold text-black">Save club settings</button></div>
           </form>
           {club.visibility === 'invite_only' && <form action={rotateClubInvitationAction} className="mt-5 border-t border-white/10 pt-5"><input type="hidden" name="club_id" value={id}/><p className="mb-3 text-sm text-zinc-400">Generate a fresh invitation code. Existing invitation codes will stop working.</p><button className="rounded-xl border border-lime-300/30 px-5 py-3 text-sm font-bold text-lime-200">Rotate invitation code</button></form>}
