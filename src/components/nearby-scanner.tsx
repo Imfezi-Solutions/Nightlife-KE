@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 
 type Person = { id:string; username:string; display_name:string; avatar_url:string|null; bio:string|null; distance_km:number }
 type Club = { id:string; name:string; description:string|null; location_label:string|null; county_name:string; distance_km:number }
@@ -13,6 +13,49 @@ export default function NearbyScanner(){
  const [people,setPeople]=useState<Person[]>([])
  const [clubs,setClubs]=useState<Club[]>([])
  const [scanned,setScanned]=useState(false)
+ const [locationPrompt,setLocationPrompt]=useState(false)
+ const [permissionState,setPermissionState]=useState<'checking'|'prompt'|'granted'|'denied'>('checking')
+ const [requestingLocation,setRequestingLocation]=useState(false)
+
+ useEffect(()=>{
+  let active=true
+  let permissionStatus: PermissionStatus|undefined
+  const syncPermission=()=>{
+   if(!active||!permissionStatus)return
+   const state=permissionStatus.state
+   setPermissionState(state==='granted'?'granted':state==='denied'?'denied':'prompt')
+   setLocationPrompt(state!=='granted')
+  }
+  if(!('permissions' in navigator)){
+   setPermissionState('prompt')
+   setLocationPrompt(true)
+   return ()=>{active=false}
+  }
+  navigator.permissions.query({name:'geolocation'}).then(status=>{
+   if(!active)return
+   permissionStatus=status
+   syncPermission()
+   status.addEventListener('change',syncPermission)
+  }).catch(()=>{
+   if(active){setPermissionState('prompt');setLocationPrompt(true)}
+  })
+  return ()=>{active=false;permissionStatus?.removeEventListener('change',syncPermission)}
+ },[])
+
+ function allowLocation(){
+  if(!('geolocation' in navigator)){setError('This browser does not support location access.');return}
+  setRequestingLocation(true)
+  navigator.geolocation.getCurrentPosition(()=>{
+   setPermissionState('granted')
+   setLocationPrompt(false)
+   setRequestingLocation(false)
+   setError('')
+  },err=>{
+   setRequestingLocation(false)
+   setPermissionState(err.code===1?'denied':'prompt')
+   setError(err.code===1?'Location permission was not granted. You can enable it in your browser or phone settings and try again.':'Could not get your location. Please try again.')
+  },{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+ }
  async function scan(){
   setError('')
   if(!('geolocation' in navigator)){setError('This browser does not support location scanning.');return}
@@ -28,6 +71,17 @@ export default function NearbyScanner(){
   },err=>{setLoading(false);setError(err.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':'Could not get your location. Try again in an open area.')},{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
  }
  return <div className="mt-8 space-y-8">
+  {locationPrompt&&<div className="fixed inset-0 z-50 grid place-items-center bg-black/75 p-5 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="nearby-location-title">
+   <div className="w-full max-w-md rounded-3xl border border-lime-300/20 bg-[#151720] p-7 shadow-2xl">
+    <div className="grid h-14 w-14 place-items-center rounded-2xl bg-lime-300/10 text-2xl" aria-hidden="true">⌖</div>
+    <p className="mt-5 text-xs font-bold uppercase tracking-[.22em] text-lime-300">Nearby discovery</p>
+    <h2 id="nearby-location-title" className="mt-2 text-2xl font-black">Allow location to find your scene</h2>
+    <p className="mt-3 text-sm leading-6 text-zinc-300">Nightlife KE uses your location to find clubs and people around you. Your exact location is not shown to other members, and you can keep your own nearby visibility turned off.</p>
+    {permissionState==='denied'&&<p className="mt-4 rounded-xl bg-amber-300/10 p-3 text-xs leading-5 text-amber-100">Location is blocked in your browser or phone settings. Change the site permission to Allow, then tap Try again.</p>}
+    <button type="button" onClick={allowLocation} disabled={requestingLocation} className="mt-6 w-full rounded-xl bg-lime-300 px-5 py-3.5 font-bold text-black disabled:opacity-60">{requestingLocation?'Requesting permission…':permissionState==='denied'?'Try again':'Allow location'}</button>
+    <button type="button" onClick={()=>setLocationPrompt(false)} className="mt-3 w-full rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold text-zinc-300">Not now</button>
+   </div>
+  </div>}
   <section className="glass rounded-3xl p-6 sm:p-8">
    <div className="flex flex-wrap items-start justify-between gap-4"><div><p className="text-xs font-bold uppercase tracking-[.22em] text-lime-300">Location discovery</p><h2 className="mt-2 text-2xl font-black">Scan your surroundings</h2><p className="mt-2 max-w-2xl text-sm leading-6 text-zinc-400">Use your current location to find public clubs and members who have chosen to be discoverable nearby.</p></div><span className="rounded-full border border-lime-300/20 bg-lime-300/5 px-3 py-2 text-xs text-lime-200">Private by default</span></div>
    <div className="mt-6 grid gap-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
