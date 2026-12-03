@@ -46,7 +46,7 @@ export default async function AdminPage(){
  ]):[{data:[]},{data:[]}]
  const stats=[['Users',users.count??0],['Clubs',clubs.count??0],['Rooms',rooms.count??0],['Open reports',pendingReports.count??0],['Pending payments',pendingPayments.count??0]]
  return <main className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6">
-  <header className="flex flex-wrap items-center justify-between gap-4"><div><Link href="/discover" className="text-sm text-zinc-400 hover:text-white">← Back to discovery</Link><p className="mt-6 text-xs font-black uppercase tracking-[.25em] text-lime-300">Nightlife KE operations</p><h1 className="mt-2 text-4xl font-black">Admin dashboard</h1><p className="mt-2 text-sm text-zinc-400">Signed in with role: <span className="font-semibold capitalize text-lime-200">{role.replaceAll('_',' ')}</span></p></div><span className="rounded-xl border border-white/10 px-4 py-3 text-xs text-zinc-400">Administrative actions are audited</span></header>
+  
   {!adminMfaReady?<AdminMfaSetup/>:<><section className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{stats.map(([label,value])=><article key={label} className="glass rounded-2xl p-5"><p className="text-xs text-zinc-500">{label}</p><p className="mt-2 text-3xl font-black tabular-nums">{Number(value).toLocaleString()}</p></article>)}</section>
    {role === 'super_admin' && (
     <>
