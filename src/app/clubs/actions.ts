@@ -11,6 +11,9 @@ const createSchema = z.object({
   description: z.string().trim().max(500).optional(),
   visibility: z.enum(['public', 'invite_only']),
   capacity: z.coerce.number().int().min(2).max(30),
+  latitude: z.preprocess(v => v === '' || v == null ? undefined : Number(v), z.number().min(-90).max(90).optional()),
+  longitude: z.preprocess(v => v === '' || v == null ? undefined : Number(v), z.number().min(-180).max(180).optional()),
+  location_label: z.string().trim().max(100).optional(),
 })
 
 export async function createClubAction(formData: FormData) {
@@ -35,6 +38,9 @@ export async function createClubAction(formData: FormData) {
   }
 
   const result = data as unknown as { club_id: string; slug: string; invitation_code: string | null }
+  if (parsed.data.latitude !== undefined && parsed.data.longitude !== undefined) {
+    await (supabase as any).rpc('set_club_location', { p_club_id: result.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
+  }
   revalidatePath('/discover')
   if (result.invitation_code) {
     redirect(`/clubs/${result.club_id}?code=${encodeURIComponent(result.invitation_code)}`)
@@ -191,6 +197,9 @@ const updateClubSchema = z.object({
   description: z.string().trim().max(500).optional(),
   visibility: z.enum(['public', 'invite_only']),
   capacity: z.coerce.number().int().min(2).max(30),
+  latitude: z.preprocess(v => v === '' || v == null ? undefined : Number(v), z.number().min(-90).max(90).optional()),
+  longitude: z.preprocess(v => v === '' || v == null ? undefined : Number(v), z.number().min(-180).max(180).optional()),
+  location_label: z.string().trim().max(100).optional(),
 })
 
 export async function updateClubSettingsAction(formData: FormData) {
@@ -207,6 +216,10 @@ export async function updateClubSettingsAction(formData: FormData) {
     p_capacity: parsed.data.capacity,
   })
   if (error) redirect('/clubs/' + parsed.data.club_id + '?error=club_settings')
+  if (parsed.data.latitude !== undefined && parsed.data.longitude !== undefined) {
+    const { error: locationError } = await (supabase as any).rpc('set_club_location', { p_club_id: parsed.data.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
+    if (locationError) redirect('/clubs/' + parsed.data.club_id + '?error=club_location')
+  }
   revalidatePath('/clubs/' + parsed.data.club_id)
   revalidatePath('/discover')
   redirect('/clubs/' + parsed.data.club_id + '?notice=settings_saved')

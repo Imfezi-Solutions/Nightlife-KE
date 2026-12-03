@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { notFound, redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import ClubLocationFields from '@/components/club-location-fields'
 import {
   joinClubAction,
   removeClubMemberAction,
@@ -18,6 +19,9 @@ type ClubSummary = {
   visibility: string
   capacity: number
   county_id: number
+  latitude?: number | null
+  longitude?: number | null
+  location_label?: string | null
   county_name?: string
 }
 
@@ -36,7 +40,7 @@ export default async function ClubPage({
   if (!currentUserId) redirect('/login')
 
   const { data: visibleClub } = await supabase.from('clubs')
-    .select('id,name,description,visibility,capacity,county_id')
+    .select('id,name,description,visibility,capacity,county_id,latitude,longitude,location_label')
     .eq('id', id).maybeSingle()
 
   let club: ClubSummary | null = visibleClub as ClubSummary | null
@@ -76,6 +80,7 @@ export default async function ClubPage({
       : Promise.resolve({ data: [] }),
   ])
   const profileById = new Map((memberProfiles ?? []).map((profile) => [profile.id, profile]))
+  const mainRoom = (rooms ?? []).find((room) => room.room_type === 'dancefloor') ?? (rooms ?? [])[0]
 
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-5 py-10">
@@ -127,6 +132,7 @@ export default async function ClubPage({
             <label className="text-xs font-semibold text-zinc-300">Member capacity<input name="capacity" type="number" min={2} max={30} required defaultValue={club.capacity} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm" /></label>
             <label className="text-xs font-semibold text-zinc-300">Visibility<select name="visibility" defaultValue={club.visibility} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm"><option value="public">Public</option><option value="invite_only">Private · invitation only</option></select></label>
             <label className="text-xs font-semibold text-zinc-300 sm:col-span-2">Description<textarea name="description" maxLength={500} rows={3} defaultValue={club.description ?? ''} className="mt-2 w-full rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm" /></label>
+            <div className="sm:col-span-2"><ClubLocationFields initialLatitude={club.latitude ?? ""} initialLongitude={club.longitude ?? ""} initialLabel={club.location_label ?? ""} /></div>
             <div className="sm:col-span-2"><button className="rounded-xl bg-lime-300 px-5 py-3 text-sm font-bold text-black">Save club settings</button></div>
           </form>
           {club.visibility === 'invite_only' && <form action={rotateClubInvitationAction} className="mt-5 border-t border-white/10 pt-5"><input type="hidden" name="club_id" value={id}/><p className="mb-3 text-sm text-zinc-400">Generate a fresh invitation code. Existing invitation codes will stop working.</p><button className="rounded-xl border border-lime-300/30 px-5 py-3 text-sm font-bold text-lime-200">Rotate invitation code</button></form>}
@@ -134,20 +140,17 @@ export default async function ClubPage({
       )}
 
       <section className="mt-10">
-        <h2 className="text-2xl font-black">Explore the spaces</h2>
-        <p className="mt-2 text-sm text-zinc-400">Enter a room to chat and see who is there in real time.</p>
+        <h2 className="text-2xl font-black">Enter the shared club</h2>
+        <p className="mt-2 text-sm text-zinc-400">One continuous venue: move between the dancefloor, bar, lounge, VIP corner and DJ stage without leaving the world.</p>
         {isMember ? (
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {(rooms ?? []).map((room) => (
-              <Link key={room.id} href={`/clubs/${id}/rooms/${room.id}`} className="glass rounded-2xl p-6 transition hover:border-lime-300/40">
-                <p className="text-xs uppercase tracking-wider text-lime-300">{room.room_type.replace('_', ' ')}</p>
-                <h3 className="mt-3 text-xl font-bold">{room.name}</h3>
-                <p className="mt-2 text-sm text-zinc-500">Up to {room.capacity} people · Enter room →</p>
-              </Link>
-            ))}
-          </div>
+          mainRoom ? (
+            <Link href={`/clubs/${id}/rooms/${mainRoom.id}`} className="glass mt-5 flex items-center justify-between gap-4 rounded-2xl border border-lime-300/20 p-6 transition hover:border-lime-300/50">
+              <div><p className="text-xs font-bold uppercase tracking-wider text-lime-300">Shared venue · {club.capacity} club members</p><h3 className="mt-2 text-2xl font-black">Enter the club</h3><p className="mt-2 text-sm text-zinc-400">Your avatar moves through one persistent environment with everyone else.</p></div>
+              <span className="rounded-xl bg-lime-300 px-5 py-3 font-black text-black">Enter →</span>
+            </Link>
+          ) : <p className="mt-5 rounded-2xl border border-white/10 p-6 text-sm text-zinc-400">This club does not have an active venue yet.</p>
         ) : (
-          <p className="mt-5 rounded-2xl border border-white/10 p-6 text-sm text-zinc-400">Club rooms are visible to members only.</p>
+          <p className="mt-5 rounded-2xl border border-white/10 p-6 text-sm text-zinc-400">The club venue is visible to members only.</p>
         )}
       </section>
 

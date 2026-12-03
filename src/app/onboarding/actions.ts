@@ -1,10 +1,11 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { cookies } from 'next/headers'
 import { z } from 'zod'
 import { createClient } from '@/lib/supabase/server'
 
-const profileSchema = z.object({ username: z.string().trim().min(3).max(24).regex(/^[a-zA-Z0-9_]+$/), display_name: z.string().trim().min(2).max(50), gender: z.enum(['male','female','rather_not_say']), county_id: z.coerce.number().int().min(1).max(47) })
+const profileSchema = z.object({ username: z.string().trim().min(3).max(24).regex(/^[a-zA-Z0-9_]+$/), display_name: z.string().trim().min(2).max(50), bio: z.string().trim().max(240).optional().default(''), gender: z.enum(['male','female','rather_not_say']), county_id: z.coerce.number().int().min(1).max(47) })
 
 export async function saveProfile(formData: FormData) {
   const parsed = profileSchema.safeParse(Object.fromEntries(formData))
@@ -12,7 +13,24 @@ export async function saveProfile(formData: FormData) {
   const supabase = await createClient()
   const { data: claimsData, error: claimsError } = await supabase.auth.getClaims()
   if (claimsError || !claimsData?.claims?.sub) redirect('/login')
-  const { error } = await supabase.from('profiles').update({ ...parsed.data, updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
+  const avatar = formData.get('avatar')
+  let avatar_url: string | undefined
+  if (avatar instanceof File && avatar.size > 0) {
+    if (!['image/jpeg','image/png','image/webp'].includes(avatar.type) || avatar.size > 5 * 1024 * 1024) redirect('/onboarding?error=avatar')
+    const ext = avatar.type === 'image/png' ? 'png' : avatar.type === 'image/webp' ? 'webp' : 'jpg'
+    const path = `${claimsData.claims.sub}/avatars/${crypto.randomUUID()}.${ext}`
+    const { error: uploadError } = await supabase.storage.from('social-media').upload(path, avatar, { contentType: avatar.type, upsert: false })
+    if (uploadError) redirect('/onboarding?error=avatar')
+    avatar_url = supabase.storage.from('social-media').getPublicUrl(path).data.publicUrl
+  }
+  const { error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub)
   if (error) redirect('/onboarding?error=save')
-  redirect('/discover')
+  const cookieStore = await cookies()
+  const referralCode = cookieStore.get('nightlife_ref')?.value
+  if (referralCode) {
+    const { data: affiliate } = await (supabase as any).from('affiliate_links').select('id').eq('code', referralCode).eq('active', true).maybeSingle()
+    if (affiliate) await (supabase as any).from('affiliate_signups').upsert({ affiliate_link_id: affiliate.id, user_id: claimsData.claims.sub }, { onConflict: 'affiliate_link_id,user_id' })
+    cookieStore.delete('nightlife_ref')
+  }
+  redirect('/community')
 }
