@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import { createClubAction } from '../actions'
+import ClubLocationFields from '@/components/club-location-fields'
 
 export default async function NewClubPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const supabase = await createClient()
@@ -28,6 +29,7 @@ export default async function NewClubPage({ searchParams }: { searchParams: Prom
           <label className="block text-sm text-zinc-300">Club type<select name="visibility" defaultValue="public" className="mt-2 w-full rounded-xl border border-white/10 bg-[#11131b] px-4 py-3"><option value="public">Public — discoverable</option><option value="invite_only">Private — invitation code</option></select></label>
           <label className="block text-sm text-zinc-300">Maximum members<select name="capacity" defaultValue="30" className="mt-2 w-full rounded-xl border border-white/10 bg-[#11131b] px-4 py-3">{[10,15,20,25,30].map(n => <option key={n} value={n}>{n} people</option>)}</select></label>
         </div>
+        <ClubLocationFields />
         <button className="w-full rounded-xl bg-lime-300 px-5 py-4 font-bold text-black hover:bg-lime-200">Create my club</button>
         <p className="text-xs leading-5 text-zinc-500">Nightlife KE is for adults aged 18 and over. Age verification is temporarily paused; the 18+ requirement remains.</p>
       </form>
