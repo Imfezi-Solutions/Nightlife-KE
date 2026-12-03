@@ -39,7 +39,7 @@ export async function createClubAction(formData: FormData) {
 
   const result = data as unknown as { club_id: string; slug: string; invitation_code: string | null }
   if (parsed.data.latitude !== undefined && parsed.data.longitude !== undefined) {
-    await supabase.rpc('set_club_location', { p_club_id: result.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
+    await (supabase as any).rpc('set_club_location', { p_club_id: result.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
   }
   revalidatePath('/discover')
   if (result.invitation_code) {
@@ -217,7 +217,7 @@ export async function updateClubSettingsAction(formData: FormData) {
   })
   if (error) redirect('/clubs/' + parsed.data.club_id + '?error=club_settings')
   if (parsed.data.latitude !== undefined && parsed.data.longitude !== undefined) {
-    const { error: locationError } = await supabase.rpc('set_club_location', { p_club_id: parsed.data.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
+    const { error: locationError } = await (supabase as any).rpc('set_club_location', { p_club_id: parsed.data.club_id, p_latitude: parsed.data.latitude, p_longitude: parsed.data.longitude, p_location_label: parsed.data.location_label || null })
     if (locationError) redirect('/clubs/' + parsed.data.club_id + '?error=club_location')
   }
   revalidatePath('/clubs/' + parsed.data.club_id)
