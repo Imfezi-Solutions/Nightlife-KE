@@ -10,6 +10,9 @@ const securityHeaders = [
 ]
 
 const nextConfig: NextConfig = {
+  // Profile photos are uploaded through the onboarding Server Action (max file size: 5 MB).
+  // Allow multipart overhead while keeping the action payload bounded.
+  experimental: { serverActions: { bodySizeLimit: '6mb' } },
   poweredByHeader: false,
   images: { remotePatterns: [] },
   async headers() {
