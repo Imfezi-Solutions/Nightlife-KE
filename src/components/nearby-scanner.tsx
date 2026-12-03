@@ -31,13 +31,30 @@ export default function NearbyScanner(){
    setLocationPrompt(true)
    return ()=>{active=false}
   }
+  const requestNativePermission=()=>{
+   if(!active||!('geolocation' in navigator))return
+   // Calling the Geolocation API makes Chrome/Google show its native
+   // site permission prompt when the permission is still undecided.
+   navigator.geolocation.getCurrentPosition(()=>{
+    if(!active)return
+    setPermissionState('granted')
+    setLocationPrompt(false)
+   },err=>{
+    if(!active)return
+    setPermissionState(err.code===1?'denied':'prompt')
+    // Show the in-app help only if Chrome permission was denied or
+    // the browser could not complete the location request.
+    setLocationPrompt(true)
+   },{enableHighAccuracy:false,timeout:15000,maximumAge:60000})
+  }
   navigator.permissions.query({name:'geolocation'}).then(status=>{
    if(!active)return
    permissionStatus=status
    syncPermission()
    status.addEventListener('change',syncPermission)
+   if(status.state==='prompt')requestNativePermission()
   }).catch(()=>{
-   if(active){setPermissionState('prompt');setLocationPrompt(true)}
+   if(active)requestNativePermission()
   })
   return ()=>{active=false;permissionStatus?.removeEventListener('change',syncPermission)}
  },[])
