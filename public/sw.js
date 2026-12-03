@@ -7,7 +7,7 @@ self.addEventListener('push',event=>{
  let payload={}
  try{payload=event.data?event.data.json():{}}catch{payload={body:event.data?.text()||'You have a new Nightlife KE notification.'}}
  const title=typeof payload.title==='string'?payload.title:'Nightlife KE'
- const options={body:typeof payload.body==='string'?payload.body:'You have a new notification.',icon:'/icons/nightlife-ke.svg',badge:'/icons/nightlife-ke.svg',tag:typeof payload.tag==='string'?payload.tag:'nightlife-message',data:{url:typeof payload.url==='string'?payload.url:'/notifications'},renotify:false}
+ const options={body:typeof payload.body==='string'?payload.body:'You have a new notification.',icon:'/icons/nightlife-ke.svg',badge:'/icons/nightlife-ke-badge.svg',image:'/icons/nightlife-ke.svg',tag:typeof payload.tag==='string'?payload.tag:'nightlife-message',data:{url:typeof payload.url==='string'?payload.url:'/notifications'},renotify:false}
  event.waitUntil(self.registration.showNotification(title,options))
 })
 self.addEventListener('notificationclick',event=>{
