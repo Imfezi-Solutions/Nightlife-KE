@@ -101,8 +101,9 @@ export default function NearbyScanner(){
    setClubs(data.clubs)
    setScanned(true)
   }catch(e){
-   if(e instanceof GeolocationPositionError){
-    setError(e.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':e.code===3?'Your phone took too long to get a location fix. Turn on device location/GPS and try again.':'Could not determine your location. Check that your phone location is on and try again.')
+   if(e && typeof e==='object' && 'code' in e){
+    const locationError=e as GeolocationPositionError
+    setError(locationError.code===1?'Location permission is off. Allow location access in your browser or phone settings to scan nearby.':locationError.code===3?'Your phone took too long to get a location fix. Turn on device location/GPS and try again.':'Could not determine your location. Check that your phone location is on and try again.')
    }else if(e instanceof Error&&e.name==='AbortError'){
     setError('The nearby search took too long to respond. Your location permission is okay; please try scanning again.')
    }else{
