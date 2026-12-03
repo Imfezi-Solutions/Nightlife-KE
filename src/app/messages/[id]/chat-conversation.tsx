@@ -32,8 +32,8 @@ export default function ChatConversation({uid,recipientId,initialMessages}:{uid:
     if(!active)return
     setConnection(status==='SUBSCRIBED'?'Live':status==='CHANNEL_ERROR'||status==='TIMED_OUT'?'Reconnecting…':'Connecting…')
     if(status==='SUBSCRIBED'){
-     const{data}=await supabase.current.from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+recipientId+'),and(sender_id.eq.'+recipientId+',recipient_id.eq.'+uid+')').order('created_at',{ascending:true}).limit(300)
-     if(active&&data)setMessages(current=>{const byId=new Map(current.map(m=>[m.id,m]));for(const m of data as Message[])byId.set(m.id,m);return [...byId.values()].sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at))})
+     const{data}=await (supabase.current as any).from('direct_messages').select('id,sender_id,recipient_id,body,created_at').or('and(sender_id.eq.'+uid+',recipient_id.eq.'+recipientId+'),and(sender_id.eq.'+recipientId+',recipient_id.eq.'+uid+')').order('created_at',{ascending:true}).limit(300)
+     if(active&&data)setMessages(current=>{const byId=new Map(current.map(m=>[m.id,m]));for(const m of data as unknown as Message[])byId.set(m.id,m);return [...byId.values()].sort((x,y)=>Date.parse(x.created_at)-Date.parse(y.created_at))})
     }
    })
   return()=>{active=false;void supabase.current.removeChannel(channel)}
