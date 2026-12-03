@@ -36,16 +36,16 @@ export default function CookieConsent() {
     setSettingsOpen(false)
   }
 
-  if (!visible && !settingsOpen) {
-    return <button type="button" onClick={() => setSettingsOpen(true)} className="fixed bottom-4 left-4 z-[90] rounded-full border border-white/15 bg-[#11131b]/95 px-3 py-2 text-xs text-zinc-300 shadow-xl backdrop-blur">Cookie settings</button>
-  }
+  // Keep the first-visit consent dialog, but do not leave a permanent
+  // floating "Cookie settings" launcher over the app after a choice is saved.
+  if (!visible && !settingsOpen) return null
 
   return (
     <div className="fixed inset-0 z-[120] flex items-end justify-center bg-black/70 p-3 sm:items-center" role="dialog" aria-modal="true" aria-labelledby="cookie-title">
       <section className="w-full max-w-xl rounded-3xl border border-white/10 bg-[#11131b] p-6 text-white shadow-2xl">
         <p className="text-xs font-bold uppercase tracking-[.2em] text-lime-300">Your privacy choices</p>
         <h2 id="cookie-title" className="mt-2 text-2xl font-black">Cookie preferences</h2>
-        <p className="mt-3 text-sm leading-6 text-zinc-400">Essential storage keeps Nightlife KE secure and signed in. Optional analytics and advertising storage can be enabled or declined. You can change your choice later using Cookie settings.</p>
+        <p className="mt-3 text-sm leading-6 text-zinc-400">Essential storage keeps Nightlife KE secure and signed in. Optional analytics and advertising storage can be enabled or declined.</p>
         <div className="mt-5 space-y-3">
           <div className="flex items-center justify-between gap-4 rounded-xl border border-white/10 p-4">
             <div><p className="font-semibold">Essential</p><p className="mt-1 text-xs text-zinc-500">Authentication, security and core preferences</p></div>
