@@ -41,14 +41,15 @@ export default function AppNavigation() {
   useEffect(() => {
     let active = true
     const supabase = createClient()
+    const db = supabase as any
     let channel: ReturnType<typeof supabase.channel> | null = null
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return
       const userId = data.user.id
       const [{ data: profile }, { data: admin }, { count }] = await Promise.all([
-        supabase.from('profiles').select('username').eq('id', userId).maybeSingle(),
-        supabase.from('platform_admins').select('role').eq('user_id', userId).maybeSingle(),
-        supabase.from('social_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null),
+        db.from('profiles').select('username').eq('id', userId).maybeSingle(),
+        db.from('platform_admins').select('role').eq('user_id', userId).maybeSingle(),
+        db.from('social_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null),
       ])
       if (!active) return
       setMember({ username: profile?.username ?? null, role: admin?.role ?? null })
