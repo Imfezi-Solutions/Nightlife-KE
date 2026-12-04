@@ -1,7 +1,7 @@
 'use client'
 import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
-import { Clone, OrbitControls, Sparkles, Text, useAnimations, useGLTF } from '@react-three/drei'
+import { Clone, OrbitControls, Text, useAnimations, useGLTF } from '@react-three/drei'
 import type { Group } from 'three'
 import { createClient } from '@/lib/supabase/client'
 import type { Json } from '@/lib/supabase/database.types'
@@ -314,7 +314,6 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
   <spotLight position={[0,9,-5]} angle={.8} penumbra={.8} intensity={high?34:18} color="#c05aff" castShadow={false}/>
   <pointLight position={[-5,3,1]} intensity={high?9:4} color="#42dfff"/>
   <pointLight position={[5,3,1]} intensity={high?9:4} color="#c7ff38"/>
-  <MovingClubLights/>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.04,0]} receiveShadow><planeGeometry args={[18,14]}/><meshStandardMaterial color="#171426" metalness={.62} roughness={.24}/></mesh>
   {vipMember?<VIPExtension/>:<VIPAccessGate/>}
   {/* Glossy club floor: individual dark stone tiles with fine brass seams. */}
@@ -343,14 +342,8 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
 
   {(roomType === 'bar' || roomType === 'lounge' || roomType === 'vip_lounge') && <BarDrinks roomType={roomType}/>}
 
-  {high && <Sparkles count={20} scale={[15,4,12]} size={1.5} speed={.18} color="#d7a5ff"/>}
   <Dancer position={position} avatar={avatar} me hidden={view==='first'}/>
-  {/* Two lightweight ambient guests; connected users still appear as full avatars. */}
-  {[
-   {x:-5.4,z:-1.1,dance:'sway' as Dance,person:'sophia' as Avatar['person']},
-   {x:5.4,z:.8,dance:'groove' as Dance,person:'carlos' as Avatar['person']},
-  ].map((guest,i)=><Dancer key={'club-guest-'+i} position={{x:guest.x,z:guest.z,dance:guest.dance}} avatar={{...defaults,person:guest.person,dance:guest.dance}} wander/>)}
-  {remotes.filter(m=>vipMember||!m.vip).map(m=><Dancer key={m.id} position={m.position} avatar={m.avatar}/>)}
+  {/* Lightweight single-player mode: render only the signed-in player's avatar. */}
   {view==='first' && <FollowCamera position={position} mode="first"/>}
   {view==='third' && <BoundedOrbitControls position={position} vipMember={vipMember}/>}
  </>
@@ -414,7 +407,7 @@ export default function Room3DEngine({roomId,clubId,userId,displayName,initialCo
  useEffect(()=>{positionRef.current=position},[position])
  const publish=useCallback((p:Position,a:Avatar)=>{
   const now=Date.now()
-  if(channelRef.current && now-lastSent.current>=80){lastSent.current=now;void channelRef.current.track({x:p.x,z:p.z,dance:p.dance,seated:!!p.seated,skin:a.skin,hair:a.hair,outfit:a.outfit,person:a.person,name:displayName||'Guest',vip:vipMember})}
+  if(channelRef.current && now-lastSent.current>=350){lastSent.current=now;void channelRef.current.track({x:p.x,z:p.z,dance:p.dance,seated:!!p.seated,skin:a.skin,hair:a.hair,outfit:a.outfit,person:a.person,name:displayName||'Guest',vip:vipMember})}
  },[displayName,vipMember])
  useEffect(()=>{publish(position,avatar)},[position,avatar,publish])
  useEffect(()=>{try{sessionStorage.setItem('nightlife-world:'+clubId,JSON.stringify({x:position.x,z:position.z}))}catch{}},[clubId,position.x,position.z])
