@@ -2,11 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-:root { color-scheme: dark; }
+:root {
+  color-scheme: dark;
+  --nightlife-bg: #07050d;
+  --nightlife-panel: #120d1c;
+  --nightlife-pink: #ff2aa6;
+  --nightlife-purple: #8b35ff;
+  --nightlife-text: #f8f5fb;
+}
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body { margin: 0; background: #08090d; color: #f4f5f7; font-family: Arial, Helvetica, sans-serif; }
+html { scroll-behavior: smooth; background: var(--nightlife-bg); }
+body {
+  margin: 0;
+  color: var(--nightlife-text);
+  background:
+    radial-gradient(ellipse at 12% 0%, rgba(255, 42, 166, .12), transparent 34rem),
+    radial-gradient(ellipse at 88% 12%, rgba(139, 53, 255, .13), transparent 38rem),
+    var(--nightlife-bg);
+  font-family: Arial, Helvetica, sans-serif;
+}
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { font: inherit; }
-.noise { background-image: radial-gradient(rgba(255,255,255,.055) .7px, transparent .7px); background-size: 5px 5px; }
-.glass { background: rgba(17,19,27,.78); border: 1px solid rgba(255,255,255,.09); backdrop-filter: blur(18px); }
+::selection { background: rgba(255, 42, 166, .35); color: #fff; }
+.noise { background-image: radial-gradient(rgba(255,255,255,.045) .7px, transparent .7px); background-size: 5px 5px; }
+.glass {
+  background: linear-gradient(145deg, rgba(25, 14, 34, .88), rgba(12, 9, 19, .82));
+  border: 1px solid rgba(255, 92, 190, .16);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 16px 55px rgba(0, 0, 0, .24);
+}
