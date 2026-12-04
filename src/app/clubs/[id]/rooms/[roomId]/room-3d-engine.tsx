@@ -343,7 +343,8 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
   {(roomType === 'bar' || roomType === 'lounge' || roomType === 'vip_lounge') && <BarDrinks roomType={roomType}/>}
 
   <Dancer position={position} avatar={avatar} me hidden={view==='first'}/>
-  {/* Lightweight single-player mode: render only the signed-in player's avatar. */}
+  {/* Render real guests only when they are connected; never create background NPCs. */}
+  {activeRemotes.filter(guest=>vipMember||!guest.vip).map(guest=><Dancer key={guest.id} position={guest.position} avatar={guest.avatar}/>)}
   {view==='first' && <FollowCamera position={position} mode="first"/>}
   {view==='third' && <BoundedOrbitControls position={position} vipMember={vipMember}/>}
  </>
