@@ -66,10 +66,14 @@ function HumanModel({person,dance,seated}:{person:Avatar['person'];dance:Dance;s
  return <group ref={group}><Clone object={scene}/></group>
 }
 
-function Dancer({ position, avatar, me=false, hidden=false, wander=false }: { position:Position; avatar:Avatar; me?:boolean; hidden?:boolean; wander?:boolean }) {
+function Dancer({ position, avatar, me=false, hidden=false, wander=false, simple=false }: { position:Position; avatar:Avatar; me?:boolean; hidden?:boolean; wander?:boolean; simple?:boolean }) {
  const ref = useRef<Group>(null)
  const motion = useRef<Group>(null)
- useFrame(({clock}) => {
+ const frameBudget = useRef(0)
+ useFrame(({clock},delta) => {
+  frameBudget.current += delta
+  if(frameBudget.current < 1/30)return
+  frameBudget.current = 0
   if (!ref.current) return
   const t=clock.getElapsedTime()
   if(position.seated){ref.current.position.y=-.18;ref.current.rotation.x=-.06;if(motion.current){motion.current.rotation.set(0,0,0);motion.current.position.y=0}return}
@@ -93,11 +97,11 @@ function Dancer({ position, avatar, me=false, hidden=false, wander=false }: { po
  const person=['sophia','daniel','priya','carlos'].includes(avatar.person)?avatar.person:'daniel'
  return <group ref={ref} position={[position.x,0,position.z]}>
   <group ref={motion}>
-   <AvatarModelBoundary key={person} fallback={<FallbackAvatar/>}>
+   {simple ? <FallbackAvatar/> : <AvatarModelBoundary key={person} fallback={<FallbackAvatar/>}>
     <Suspense fallback={null}>
      <group rotation={[0,Math.PI,0]}><HumanModel person={person} dance={position.dance} seated={!!position.seated}/></group>
     </Suspense>
-   </AvatarModelBoundary>
+   </AvatarModelBoundary>}
   </group>
   {me&&<mesh position={[0,2.05,0]}><sphereGeometry args={[.045,8,8]}/><meshBasicMaterial color="#c7ff38"/></mesh>}
  </group>
@@ -230,6 +234,32 @@ function LuxuryClubArchitecture() {
  </group>
 }
 
+function LightweightClubArchitecture() {
+ return <group>
+  <mesh position={[0,4.8,0]}><boxGeometry args={[18,.22,14]}/><meshBasicMaterial color="#100e1a"/></mesh>
+  <mesh position={[0,2.35,-6.55]}><boxGeometry args={[18,4.7,.22]}/><meshBasicMaterial color="#211a2b"/></mesh>
+  <mesh position={[-8.55,2.35,0]}><boxGeometry args={[.22,4.7,14]}/><meshBasicMaterial color="#211a2b"/></mesh>
+  <mesh position={[8.55,2.35,0]}><boxGeometry args={[.22,4.7,14]}/><meshBasicMaterial color="#211a2b"/></mesh>
+  <mesh position={[0,4.55,-6.38]}><boxGeometry args={[9,.06,.08]}/><meshBasicMaterial color="#b94cff"/></mesh>
+  <mesh position={[-8.35,.08,0]}><boxGeometry args={[.08,.08,13.5]}/><meshBasicMaterial color="#38dfff"/></mesh>
+  <mesh position={[8.35,.08,0]}><boxGeometry args={[.08,.08,13.5]}/><meshBasicMaterial color="#38dfff"/></mesh>
+ </group>
+}
+function LightweightClubFurnishings() {
+ return <group>
+  <mesh position={[-5.1,.65,-2.15]}><boxGeometry args={[4.8,1.3,1.1]}/><meshBasicMaterial color="#402b3b"/></mesh>
+  <mesh position={[5.1,.42,-2.2]}><boxGeometry args={[5.5,.84,1.1]}/><meshBasicMaterial color="#263c49"/></mesh>
+  <mesh position={[0,.48,3.4]}><boxGeometry args={[7,.96,.8]}/><meshBasicMaterial color="#684b32"/></mesh>
+ </group>
+}
+function LightweightVIP() {
+ return <group>
+  <mesh position={[13.65,-.02,0]} rotation={[-Math.PI/2,0,0]}><planeGeometry args={[10,13.5]}/><meshBasicMaterial color="#21152c"/></mesh>
+  <mesh position={[13.65,2.4,-6.7]}><boxGeometry args={[10,.18,.25]}/><meshBasicMaterial color="#d7b477"/></mesh>
+  <mesh position={[13.65,2.4,6.7]}><boxGeometry args={[10,.18,.25]}/><meshBasicMaterial color="#d7b477"/></mesh>
+  <mesh position={[13.65,.55,0]}><boxGeometry args={[5.5,1.1,1.1]}/><meshBasicMaterial color="#33213f"/></mesh>
+ </group>
+}
 function PremiumDJBooth() {
  return <group position={[0,0,-4.7]}>
   <mesh position={[0,.48,0]} castShadow><boxGeometry args={[4.8,.96,1.65]}/><meshStandardMaterial color="#17131f" metalness={.72} roughness={.25}/></mesh>
@@ -305,19 +335,21 @@ function VIPExtension() {
 
 function VIPAccessGate() { return <group><mesh position={[8.72,2.25,0]}><boxGeometry args={[.22,4.45,4.12]}/><meshStandardMaterial color="#24172e" metalness={.55} roughness={.28}/></mesh><mesh position={[8.58,2.25,-1.02]}><boxGeometry args={[.06,3.75,.055]}/><meshStandardMaterial color="#d7b477" metalness={.85}/></mesh><mesh position={[8.58,2.25,1.02]}><boxGeometry args={[.06,3.75,.055]}/><meshStandardMaterial color="#d7b477" metalness={.85}/></mesh><Text position={[8.48,3.15,0]} rotation={[0,Math.PI/2,0]} fontSize={.25} color="#f2d7a0" anchorX="center" anchorY="middle">VIP MEMBERS ONLY</Text></group> }
 
-function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: { position:Position; remotes:Remote[]; avatar:Avatar; high:boolean; roomType:string; view:'first'|'third'; vipMember:boolean }) {
+function Venue({ position, remotes, avatar, high, roomType, view, vipMember, mobile }: { position:Position; remotes:Remote[]; avatar:Avatar; high:boolean; roomType:string; view:'first'|'third'; vipMember:boolean; mobile:boolean }) {
  return <>
   <color attach="background" args={['#080711']}/>
   <fog attach="fog" args={['#080711',14,28]}/>
-  <ambientLight intensity={.55}/>
-  <hemisphereLight args={['#aaa4ff','#161020',.7]}/>
-  <spotLight position={[0,9,-5]} angle={.8} penumbra={.8} intensity={high?34:18} color="#c05aff" castShadow={false}/>
-  <pointLight position={[-5,3,1]} intensity={high?9:4} color="#42dfff"/>
-  <pointLight position={[5,3,1]} intensity={high?9:4} color="#c7ff38"/>
+  <ambientLight intensity={high?.55:.85}/>
+  {high ? <>
+   <hemisphereLight args={['#aaa4ff','#161020',.7]}/>
+   <spotLight position={[0,9,-5]} angle={.8} penumbra={.8} intensity={34} color="#c05aff" castShadow={false}/>
+   <pointLight position={[-5,3,1]} intensity={9} color="#42dfff"/>
+   <pointLight position={[5,3,1]} intensity={9} color="#c7ff38"/>
+  </> : <pointLight position={[0,4,0]} intensity={1.8} color="#b58cff"/>}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.04,0]} receiveShadow><planeGeometry args={[18,14]}/><meshStandardMaterial color="#171426" metalness={.62} roughness={.24}/></mesh>
-  {vipMember?<VIPExtension/>:<VIPAccessGate/>}
+  {vipMember?(high?<VIPExtension/>:<LightweightVIP/>):<VIPAccessGate/>}
   {/* Glossy club floor: individual dark stone tiles with fine brass seams. */}
-  <LuxuryClubArchitecture/>\n  <RoomFurnishings roomType={roomType}/>
+  {high ? <LuxuryClubArchitecture/> : <LightweightClubArchitecture/>}\n  {high ? <RoomFurnishings roomType={roomType}/> : <LightweightClubFurnishings/>}
   <mesh position={[0,2.6,-6.7]}><boxGeometry args={[18,5.2,.35]}/><meshStandardMaterial color="#171321"/></mesh>
   <mesh position={[0,4.15,-6.48]}><boxGeometry args={[5.5,.12,.1]}/><meshStandardMaterial color="#d45cff" emissive="#a72cff" emissiveIntensity={2.5}/></mesh>
   <PremiumDJBooth/>
@@ -342,9 +374,9 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
 
   {(roomType === 'bar' || roomType === 'lounge' || roomType === 'vip_lounge') && <BarDrinks roomType={roomType}/>}
 
-  <Dancer position={position} avatar={avatar} me hidden={view==='first'}/>
-  {/* Render real guests only when they are connected; never create background NPCs. */}
-  {remotes.filter(guest=>vipMember||!guest.vip).map(guest=><Dancer key={guest.id} position={guest.position} avatar={guest.avatar}/>)}
+  <Dancer position={position} avatar={avatar} me hidden={view==='first'} simple={mobile}/>
+  {/* Render real guests only when connected; mobile uses lightweight local geometry instead of animated GLB models. */}
+  {remotes.filter(guest=>vipMember||!guest.vip).map(guest=><Dancer key={guest.id} position={guest.position} avatar={guest.avatar} simple={mobile}/>)}
   {view==='first' && <FollowCamera position={position} mode="first"/>}
   {view==='third' && <BoundedOrbitControls position={position} vipMember={vipMember}/>}
  </>
@@ -361,7 +393,9 @@ export default function Room3DEngine({roomId,clubId,userId,displayName,initialCo
  const [blockedUsers,setBlockedUsers]=useState<string[]>([])
  const [quality,setQuality]=useState<'low'|'high'>('low')
  const [isMobile,setIsMobile]=useState(false)
+ const [pageVisible,setPageVisible]=useState(true)
  useEffect(()=>{const query=window.matchMedia('(max-width: 767px)');const update=()=>setIsMobile(query.matches);update();query.addEventListener('change',update);return()=>query.removeEventListener('change',update)},[])
+ useEffect(()=>{const update=()=>setPageVisible(document.visibilityState==='visible');update();document.addEventListener('visibilitychange',update);return()=>document.removeEventListener('visibilitychange',update)},[])
  const [view,setView]=useState<'first'|'third'>('third')
  const [controls,setControls]=useState<Record<string,string>>(()=>{try{return JSON.parse(sessionStorage.getItem('nightlife-controls:'+userId)||'null')||{forward:'w',backward:'s',left:'a',right:'d',sit:'c',interact:'e'}}catch{return {forward:'w',backward:'s',left:'a',right:'d',sit:'c',interact:'e'}}})
  const [editingControls,setEditingControls]=useState(false)
@@ -539,8 +573,8 @@ export default function Room3DEngine({roomId,clubId,userId,displayName,initialCo
    <div className="flex items-center gap-3"><label className="text-xs text-zinc-400">Camera <select value={view} onChange={e=>setView(e.target.value as "first"|"third")} className="ml-2 rounded-lg border border-white/10 bg-[#151421] px-2 py-2 text-white"><option value="first">First person</option><option value="third">Third person</option></select></label><label className="text-xs text-zinc-400">Graphics <select value={quality} onChange={e=>setQuality(e.target.value as 'low'|'high')} className="ml-2 rounded-lg border border-white/10 bg-[#151421] px-2 py-2 text-white"><option value="low">Low data</option><option value="high">High quality</option></select></label></div>
   </header>
   <div className="relative h-[min(68svh,520px)] min-h-[360px] touch-none sm:h-[540px]">
-   <Canvas shadows={false} dpr={isMobile?0.65:quality==='high'?1:0.8} camera={{position:[0,3.15,7.8],fov:view==='first'?78:58}} gl={{antialias:!isMobile&&quality==='high',powerPreference:isMobile?'low-power':'default'}}>
-    <Venue position={position} remotes={activeRemotes} avatar={avatar} high={quality==='high'} roomType="club" view={view} vipMember={vipMember}/>
+   <Canvas frameloop={pageVisible?'always':'never'} shadows={false} dpr={isMobile?0.5:quality==='high'?1:0.7} camera={{position:[0,3.15,7.8],fov:view==='first'?78:58}} gl={{antialias:!isMobile&&quality==='high',powerPreference:isMobile?'low-power':'default',alpha:false,stencil:false}}>
+    <Venue position={position} remotes={activeRemotes} avatar={avatar} high={quality==='high'} roomType="club" view={view} vipMember={vipMember} mobile={isMobile}/>
    </Canvas>
    {hitFlash&&<div className="pointer-events-none absolute inset-0 z-10 bg-rose-500/20"/>}
    {roomEmote&&<div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2 rounded-full border border-white/15 bg-black/75 px-4 py-2 text-sm text-white shadow-xl">{roomEmote.emoji} {roomEmote.from}</div>}
