@@ -36,18 +36,32 @@ export default function PushNotificationSettings() {
     try {
       if (!supported) throw new Error('This browser does not support web push notifications.')
       const key = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
-      if (!key) throw new Error('The VAPID public key is missing from this deployment. Redeploy after configuring it.')
+      if (!key) throw new Error('The VAPID public key is missing from this deployment. Please try again after the site is updated.')
       const permission = await Notification.requestPermission()
       if (permission !== 'granted') throw new Error('Notifications were not allowed. You can change this in your browser settings.')
 
       const registration = await navigator.serviceWorker.ready
-      let subscription = await registration.pushManager.getSubscription()
-      if (!subscription) {
-        subscription = await registration.pushManager.subscribe({
-          userVisibleOnly: true,
-          applicationServerKey: applicationServerKey(key),
+      const existing = await registration.pushManager.getSubscription()
+
+      // Remove the previous browser and server records first. This is important
+      // when the VAPID application-server key has changed.
+      if (existing) {
+        const removeResponse = await fetch('/api/push/subscription', {
+          method: 'DELETE',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ endpoint: existing.endpoint }),
         })
+        if (!removeResponse.ok) {
+          const result = await removeResponse.json().catch(() => ({}))
+          throw new Error(result.error || 'Could not replace the previous device subscription.')
+        }
+        await existing.unsubscribe()
       }
+
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: applicationServerKey(key),
+      })
 
       const response = await fetch('/api/push/subscription', {
         method: 'POST',
@@ -55,12 +69,16 @@ export default function PushNotificationSettings() {
         body: JSON.stringify({ subscription }),
       })
       const result = await response.json()
-      if (!response.ok) throw new Error(result.error || 'Could not save this device subscription.')
+      if (!response.ok) {
+        await subscription.unsubscribe().catch(() => false)
+        throw new Error(result.error || 'Could not save this device subscription.')
+      }
 
       setEnabled(true)
-      setNotice('Notifications are enabled. New direct messages can now alert this device.')
+      setNotice('Subscription refreshed successfully. Send a test notification to verify delivery.')
     } catch (error) {
-      setNotice(error instanceof Error ? error.message : 'Could not enable notifications.')
+      setEnabled(false)
+      setNotice(error instanceof Error ? error.message : 'Could not refresh notifications on this device.')
     } finally {
       setBusy(false)
     }
@@ -97,7 +115,7 @@ export default function PushNotificationSettings() {
       const response = await fetch('/api/push/test', { method: 'POST' })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error || 'The test notification could not be sent.')
-      setNotice('Test sent. Check your phone notifications.')
+      setNotice('Test accepted by the push provider. Check your phone notifications.')
     } catch (error) {
       setNotice(error instanceof Error ? error.message : 'Could not send a test notification.')
     } finally {
