@@ -41,6 +41,7 @@ export async function sendPushToUser(db: any, userId: string, payload: PushPaylo
   })
 
   let sent = 0
+  let providerStatus: number | undefined
   await Promise.all(subscriptions.map(async (subscription) => {
     try {
       await webPush.sendNotification({
@@ -50,6 +51,7 @@ export async function sendPushToUser(db: any, userId: string, payload: PushPaylo
       sent += 1
     } catch (error) {
       const statusCode = Number((error as { statusCode?: number })?.statusCode || 0)
+      if (statusCode) providerStatus = statusCode
       if (statusCode === 404 || statusCode === 410) {
         await db.from('push_subscriptions').delete()
           .eq('user_id', userId)
@@ -58,5 +60,7 @@ export async function sendPushToUser(db: any, userId: string, payload: PushPaylo
     }
   }))
 
-  return { sent, reason: sent ? 'sent' as const : 'delivery_failed' as const }
+  return sent
+    ? { sent, reason: 'sent' as const }
+    : { sent: 0, reason: 'delivery_failed' as const, providerStatus }
 }
