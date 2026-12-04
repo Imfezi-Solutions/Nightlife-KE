@@ -111,8 +111,8 @@ function MovingClubLights() {
   rig.current.rotation.z = Math.sin(clock.elapsedTime * .7) * .12
  })
  return <group ref={rig} position={[0,5.5,-1]}>
-  <spotLight position={[-4,0,0]} target-position={[0,-5,-1]} angle={.42} penumbra={.8} intensity={48} color="#c05aff" distance={18}/>
-  <spotLight position={[4,0,0]} target-position={[0,-5,-1]} angle={.42} penumbra={.8} intensity={42} color="#42dfff" distance={18}/>
+  <spotLight position={[-4,0,0]} target-position={[0,-5,-1]} angle={.42} penumbra={.8} intensity={24} color="#c05aff" distance={15}/>
+  <spotLight position={[4,0,0]} target-position={[0,-5,-1]} angle={.42} penumbra={.8} intensity={20} color="#42dfff" distance={15}/>
   <mesh position={[-2.5,-3.5,-.4]} rotation={[Math.PI,0,0]}><coneGeometry args={[2.1,7,24,1,true]}/><meshBasicMaterial color="#bd52ff" transparent opacity={.075} depthWrite={false}/></mesh>
   <mesh position={[2.5,-3.5,-.4]} rotation={[Math.PI,0,0]}><coneGeometry args={[2.1,7,24,1,true]}/><meshBasicMaterial color="#38dfff" transparent opacity={.075} depthWrite={false}/></mesh>
  </group>
@@ -225,7 +225,7 @@ function LuxuryClubArchitecture() {
    <mesh position={[0,-.25,0]}><cylinderGeometry args={[.08,.08,.5,12]}/><meshStandardMaterial color={gold} metalness={.9}/></mesh>
    <mesh position={[0,-.58,0]}><torusGeometry args={[.72,.045,8,32]}/><meshStandardMaterial color={gold} metalness={.85}/></mesh>
    {Array.from({length:8},(_,i)=><mesh key={i} position={[Math.cos(i*Math.PI/4)*.58,-.78,Math.sin(i*Math.PI/4)*.58]}><octahedronGeometry args={[.13]}/><meshPhysicalMaterial color="#d9c9ff" roughness={.08} metalness={.15} transmission={.35}/></mesh>)}
-   <pointLight position={[0,-.65,0]} color="#e4c8ff" intensity={3} distance={7}/>
+   <pointLight position={[0,-.65,0]} color="#e4c8ff" intensity={1.2} distance={5}/>
   </group>)}
  </group>
 }
@@ -311,9 +311,9 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
   <fog attach="fog" args={['#080711',14,28]}/>
   <ambientLight intensity={.55}/>
   <hemisphereLight args={['#aaa4ff','#161020',.7]}/>
-  <spotLight position={[0,9,-5]} angle={.8} penumbra={.8} intensity={high?65:30} color="#c05aff" castShadow={high}/>
-  <pointLight position={[-5,3,1]} intensity={high?16:7} color="#42dfff"/>
-  <pointLight position={[5,3,1]} intensity={high?16:7} color="#c7ff38"/>
+  <spotLight position={[0,9,-5]} angle={.8} penumbra={.8} intensity={high?34:18} color="#c05aff" castShadow={false}/>
+  <pointLight position={[-5,3,1]} intensity={high?9:4} color="#42dfff"/>
+  <pointLight position={[5,3,1]} intensity={high?9:4} color="#c7ff38"/>
   <MovingClubLights/>
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.04,0]} receiveShadow><planeGeometry args={[18,14]}/><meshStandardMaterial color="#171426" metalness={.62} roughness={.24}/></mesh>
   {vipMember?<VIPExtension/>:<VIPAccessGate/>}
@@ -345,16 +345,11 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember }: {
 
   {high && <Sparkles count={20} scale={[15,4,12]} size={1.5} speed={.18} color="#d7a5ff"/>}
   <Dancer position={position} avatar={avatar} me hidden={view==='first'}/>
-  <Dancer position={{x:-5.9,z:-2.05,dance:'sway'}} avatar={{...defaults,person:'sophia',dance:'sway'}} wander/>
-  <Dancer position={{x:-5.1,z:-2.85,dance:'sway'}} avatar={{...defaults,person:'daniel',dance:'sway'}} />
+  {/* Two lightweight ambient guests; connected users still appear as full avatars. */}
   {[
-   {x:-5.9,z:-.2,dance:'sway' as Dance,person:'priya' as Avatar['person']},
-   {x:5.8,z:.5,dance:'hype' as Dance,person:'carlos' as Avatar['person']},
-   {x:-3.8,z:3.1,dance:'bounce' as Dance,person:'sophia' as Avatar['person']},
-   {x:3.9,z:3.3,dance:'groove' as Dance,person:'daniel' as Avatar['person']},
+   {x:-5.4,z:-1.1,dance:'sway' as Dance,person:'sophia' as Avatar['person']},
+   {x:5.4,z:.8,dance:'groove' as Dance,person:'carlos' as Avatar['person']},
   ].map((guest,i)=><Dancer key={'club-guest-'+i} position={{x:guest.x,z:guest.z,dance:guest.dance}} avatar={{...defaults,person:guest.person,dance:guest.dance}} wander/>)}
-  <Dancer position={{x:12.1,z:-.2,dance:'sway'}} avatar={{...defaults,person:'priya',dance:'sway'}} wander/>
-  <Dancer position={{x:15.4,z:.25,dance:'groove'}} avatar={{...defaults,person:'carlos',dance:'groove'}} wander/>
   {remotes.filter(m=>vipMember||!m.vip).map(m=><Dancer key={m.id} position={m.position} avatar={m.avatar}/>)}
   {view==='first' && <FollowCamera position={position} mode="first"/>}
   {view==='third' && <BoundedOrbitControls position={position} vipMember={vipMember}/>}
@@ -550,7 +545,7 @@ export default function Room3DEngine({roomId,clubId,userId,displayName,initialCo
    <div className="flex items-center gap-3"><label className="text-xs text-zinc-400">Camera <select value={view} onChange={e=>setView(e.target.value as "first"|"third")} className="ml-2 rounded-lg border border-white/10 bg-[#151421] px-2 py-2 text-white"><option value="first">First person</option><option value="third">Third person</option></select></label><label className="text-xs text-zinc-400">Graphics <select value={quality} onChange={e=>setQuality(e.target.value as 'low'|'high')} className="ml-2 rounded-lg border border-white/10 bg-[#151421] px-2 py-2 text-white"><option value="low">Low data</option><option value="high">High quality</option></select></label></div>
   </header>
   <div className="relative h-[min(68svh,520px)] min-h-[360px] touch-none sm:h-[540px]">
-   <Canvas shadows={false} dpr={isMobile?0.85:quality==='high'?[1,1.25]:1} camera={{position:[0,3.15,7.8],fov:view==='first'?78:58}} gl={{antialias:quality==='high',powerPreference:'high-performance'}}>
+   <Canvas shadows={false} dpr={isMobile?0.65:quality==='high'?1:0.8} camera={{position:[0,3.15,7.8],fov:view==='first'?78:58}} gl={{antialias:!isMobile&&quality==='high',powerPreference:isMobile?'low-power':'default'}}>
     <Venue position={position} remotes={activeRemotes} avatar={avatar} high={quality==='high'} roomType="club" view={view} vipMember={vipMember}/>
    </Canvas>
    {hitFlash&&<div className="pointer-events-none absolute inset-0 z-10 bg-rose-500/20"/>}
