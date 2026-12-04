@@ -1,4 +1,5 @@
 import 'server-only'
+import { createAdminClient } from '@/lib/supabase/admin'
 
 type PushSubscriptionRow = { endpoint: string; p256dh: string; auth: string }
 type PushPayload = { title: string; body: string; url?: string; tag?: string }
@@ -12,13 +13,16 @@ const webPush = require('web-push') as {
   ) => Promise<unknown>
 }
 
-export async function sendPushToUser(db: any, userId: string, payload: PushPayload) {
+export async function sendPushToUser(_db: any, userId: string, payload: PushPayload) {
+  // Push delivery runs server-side and must read the recipient's subscriptions
+  // across user boundaries; RLS intentionally limits ordinary clients to own rows.
+  const adminDb = createAdminClient()
   const publicKey = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY
   const privateKey = process.env.VAPID_PRIVATE_KEY
   const subject = process.env.VAPID_SUBJECT || 'mailto:imfezisolutions@outlook.com'
   if (!publicKey || !privateKey) return { sent: 0, reason: 'not_configured' as const }
 
-  const { data, error } = await db
+  const { data, error } = await adminDb
     .from('push_subscriptions')
     .select('endpoint,p256dh,auth')
     .eq('user_id', userId)
@@ -53,7 +57,7 @@ export async function sendPushToUser(db: any, userId: string, payload: PushPaylo
       const statusCode = Number((error as { statusCode?: number })?.statusCode || 0)
       if (statusCode) providerStatus = statusCode
       if (statusCode === 404 || statusCode === 410) {
-        await db.from('push_subscriptions').delete()
+        await adminDb.from('push_subscriptions').delete()
           .eq('user_id', userId)
           .eq('endpoint', subscription.endpoint)
       }
