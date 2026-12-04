@@ -1,5 +1,5 @@
 'use client'
-import { Component, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Component, Suspense, memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import { Clone, OrbitControls, Text, useAnimations, useGLTF } from '@react-three/drei'
 import type { Group } from 'three'
@@ -335,6 +335,15 @@ function VIPExtension() {
 
 function VIPAccessGate() { return <group><mesh position={[8.72,2.25,0]}><boxGeometry args={[.22,4.45,4.12]}/><meshStandardMaterial color="#24172e" metalness={.55} roughness={.28}/></mesh><mesh position={[8.58,2.25,-1.02]}><boxGeometry args={[.06,3.75,.055]}/><meshStandardMaterial color="#d7b477" metalness={.85}/></mesh><mesh position={[8.58,2.25,1.02]}><boxGeometry args={[.06,3.75,.055]}/><meshStandardMaterial color="#d7b477" metalness={.85}/></mesh><Text position={[8.48,3.15,0]} rotation={[0,Math.PI/2,0]} fontSize={.25} color="#f2d7a0" anchorX="center" anchorY="middle">VIP MEMBERS ONLY</Text></group> }
 
+const MemoLuxuryClubArchitecture = memo(LuxuryClubArchitecture)
+const MemoRoomFurnishings = memo(RoomFurnishings)
+const MemoLightweightClubArchitecture = memo(LightweightClubArchitecture)
+const MemoLightweightClubFurnishings = memo(LightweightClubFurnishings)
+const MemoPremiumDJBooth = memo(PremiumDJBooth)
+const MemoVIPExtension = memo(VIPExtension)
+const MemoLightweightVIP = memo(LightweightVIP)
+const MemoVIPAccessGate = memo(VIPAccessGate)
+
 function Venue({ position, remotes, avatar, high, roomType, view, vipMember, mobile }: { position:Position; remotes:Remote[]; avatar:Avatar; high:boolean; roomType:string; view:'first'|'third'; vipMember:boolean; mobile:boolean }) {
  return <>
   <color attach="background" args={['#080711']}/>
@@ -347,12 +356,12 @@ function Venue({ position, remotes, avatar, high, roomType, view, vipMember, mob
    <pointLight position={[5,3,1]} intensity={9} color="#c7ff38"/>
   </> : <pointLight position={[0,4,0]} intensity={1.8} color="#b58cff"/>}
   <mesh rotation={[-Math.PI/2,0,0]} position={[0,-.04,0]} receiveShadow><planeGeometry args={[18,14]}/><meshStandardMaterial color="#171426" metalness={.62} roughness={.24}/></mesh>
-  {vipMember?(high?<VIPExtension/>:<LightweightVIP/>):<VIPAccessGate/>}
+  {vipMember?(high?<MemoVIPExtension/>:<MemoLightweightVIP/>):<MemoVIPAccessGate/>}
   {/* Glossy club floor: individual dark stone tiles with fine brass seams. */}
-  {high ? <LuxuryClubArchitecture/> : <LightweightClubArchitecture/>}\n  {high ? <RoomFurnishings roomType={roomType}/> : <LightweightClubFurnishings/>}
+  {high ? <MemoLuxuryClubArchitecture/> : <MemoLightweightClubArchitecture/>}\n  {high ? <MemoRoomFurnishings roomType={roomType}/> : <MemoLightweightClubFurnishings/>}
   <mesh position={[0,2.6,-6.7]}><boxGeometry args={[18,5.2,.35]}/><meshStandardMaterial color="#171321"/></mesh>
   <mesh position={[0,4.15,-6.48]}><boxGeometry args={[5.5,.12,.1]}/><meshStandardMaterial color="#d45cff" emissive="#a72cff" emissiveIntensity={2.5}/></mesh>
-  <PremiumDJBooth/>
+  <MemoPremiumDJBooth/>
   <mesh position={[-8.7,2.5,0]}><boxGeometry args={[.3,5,14]}/><meshStandardMaterial color="#1a1627"/></mesh>
   <mesh position={[8.7,2.5,-4.5]}><boxGeometry args={[.3,5,5]}/><meshStandardMaterial color="#1a1627"/></mesh>
   <mesh position={[8.7,2.5,4.5]}><boxGeometry args={[.3,5,5]}/><meshStandardMaterial color="#1a1627"/></mesh>
@@ -574,7 +583,7 @@ export default function Room3DEngine({roomId,clubId,userId,displayName,initialCo
   </header>
   <div className="relative h-[min(68svh,520px)] min-h-[360px] touch-none sm:h-[540px]">
    <Canvas frameloop={pageVisible?'always':'never'} shadows={false} dpr={isMobile?0.5:quality==='high'?1:0.7} camera={{position:[0,3.15,7.8],fov:view==='first'?78:58}} gl={{antialias:!isMobile&&quality==='high',powerPreference:isMobile?'low-power':'default',alpha:false,stencil:false}}>
-    <Venue position={position} remotes={activeRemotes} avatar={avatar} high={quality==='high'} roomType="club" view={view} vipMember={vipMember} mobile={isMobile}/>
+    <Venue position={position} remotes={activeRemotes} avatar={avatar} high={quality==='high'&&!isMobile} roomType="club" view={view} vipMember={vipMember} mobile={isMobile}/>
    </Canvas>
    {hitFlash&&<div className="pointer-events-none absolute inset-0 z-10 bg-rose-500/20"/>}
    {roomEmote&&<div className="pointer-events-none absolute left-1/2 top-5 z-20 -translate-x-1/2 rounded-full border border-white/15 bg-black/75 px-4 py-2 text-sm text-white shadow-xl">{roomEmote.emoji} {roomEmote.from}</div>}
