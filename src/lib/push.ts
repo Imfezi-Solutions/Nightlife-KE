@@ -22,7 +22,7 @@ export async function sendPushToUser(_db: any, userId: string, payload: PushPayl
   const subject = process.env.VAPID_SUBJECT || 'mailto:imfezisolutions@outlook.com'
   if (!publicKey || !privateKey) return { sent: 0, reason: 'not_configured' as const }
 
-  const { data, error } = await adminDb
+  const { data, error } = await (adminDb as any)
     .from('push_subscriptions')
     .select('endpoint,p256dh,auth')
     .eq('user_id', userId)
@@ -57,7 +57,7 @@ export async function sendPushToUser(_db: any, userId: string, payload: PushPayl
       const statusCode = Number((error as { statusCode?: number })?.statusCode || 0)
       if (statusCode) providerStatus = statusCode
       if (statusCode === 404 || statusCode === 410) {
-        await adminDb.from('push_subscriptions').delete()
+        await (adminDb as any).from('push_subscriptions').delete()
           .eq('user_id', userId)
           .eq('endpoint', subscription.endpoint)
       }
