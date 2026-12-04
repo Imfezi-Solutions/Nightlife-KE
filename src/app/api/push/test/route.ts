@@ -19,8 +19,15 @@ export async function POST() {
     return NextResponse.json({ error: 'Push delivery is not configured correctly yet.' }, { status: 503 })
   }
   if (result.reason === 'no_subscriptions') {
-    return NextResponse.json({ error: 'Enable notifications on this device first.' }, { status: 409 })
+    return NextResponse.json({ error: 'No saved device subscription. Refresh the subscription first.' }, { status: 409 })
   }
-  if (!result.sent) return NextResponse.json({ error: 'The push service could not deliver the test notification.' }, { status: 502 })
+  if (result.reason === 'subscription_lookup_failed') {
+    return NextResponse.json({ error: 'Could not read this account’s saved device subscriptions.' }, { status: 500 })
+  }
+  if (!result.sent) {
+    const status = result.providerStatus
+    const detail = status ? ` Push provider status: ${status}.` : ''
+    return NextResponse.json({ error: `The push provider rejected delivery.${detail} Please refresh this device subscription and try again.` }, { status: 502 })
+  }
   return NextResponse.json({ ok: true, sent: result.sent })
 }
