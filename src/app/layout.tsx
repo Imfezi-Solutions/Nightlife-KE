@@ -20,7 +20,7 @@ export const metadata: Metadata = {
  appleWebApp: { capable: true, title: 'Nightlife KE', statusBarStyle: 'black-translucent' },
  icons: { icon: '/icons/nightlife-ke.svg', apple: '/icons/nightlife-ke.svg' },
 }
-export const viewport: Viewport = { themeColor: '#08090d', width: 'device-width', initialScale: 1 }
+export const viewport: Viewport = { themeColor: '#090511', width: 'device-width', initialScale: 1 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
  return <html lang="en"><body><PwaRegister /><CookieConsent /><ChatMusicPlayer /><AppNavigation />{children}</body></html>
