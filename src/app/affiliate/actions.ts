@@ -47,3 +47,17 @@ export async function activateAffiliate() {
   if (insertError) redirect('/affiliate?error=create')
   redirect('/affiliate')
 }
+
+
+export async function saveAffiliatePayoutPhone(formData: FormData) {
+  const supabase = await createClient()
+  const { data: claims, error: claimsError } = await supabase.auth.getClaims()
+  const userId = claims?.claims?.sub
+  if (claimsError || !userId) redirect('/login?next=/affiliate')
+
+  const phone = String(formData.get('payout_phone') || '').trim()
+  if (!phone) redirect('/affiliate?error=phone')
+  const { error } = await (supabase as any).rpc('set_affiliate_payout_phone', { p_phone: phone })
+  if (error) redirect('/affiliate?error=phone')
+  redirect('/affiliate?saved=phone')
+}
