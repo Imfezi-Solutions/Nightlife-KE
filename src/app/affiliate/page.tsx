@@ -2,14 +2,45 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AffiliateCopyLink from './copy-link'
+import { activateAffiliate } from './actions'
 
-export default async function AffiliatePage() {
+export default async function AffiliatePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+  const params = await searchParams
   const supabase = await createClient()
   const { data: claims } = await supabase.auth.getClaims()
   const userId = claims?.claims?.sub
-  if (!userId) redirect('/login')
-  const { data: link } = await (supabase as any).from('affiliate_links').select('code,label,active').eq('owner_user_id', userId).eq('active', true).maybeSingle()
-  if (!link) redirect('/community')
+  if (!userId) redirect('/login?next=/affiliate')
+
+  const { data: link } = await (supabase as any)
+    .from('affiliate_links')
+    .select('code,label,active')
+    .eq('owner_user_id', userId)
+    .maybeSingle()
+
+  if (!link) {
+    return <main className="noise flex min-h-screen items-center justify-center px-5 py-12">
+      <section className="glass w-full max-w-2xl rounded-3xl border border-fuchsia-300/20 p-8 sm:p-10">
+        <p className="text-xs font-black uppercase tracking-[.25em] text-fuchsia-300">Nightlife KE affiliate programme</p>
+        <h1 className="mt-3 text-3xl font-black sm:text-4xl">Use your existing account.</h1>
+        <p className="mt-4 leading-7 text-zinc-300">You do not need to create another Nightlife KE account. Activate the affiliate programme on this account to receive your personal referral link and earn <strong className="text-fuchsia-200">KES 10</strong> for every new member who completes registration through it.</p>
+        {params.error && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">We could not activate your affiliate account. Please try again. If it continues, contact Imfezi Solutions.</p>}
+        <form action={activateAffiliate} className="mt-7">
+          <button type="submit" className="w-full rounded-xl bg-fuchsia-300 px-6 py-4 font-black text-black hover:bg-fuchsia-200">Activate affiliate account →</button>
+        </form>
+        <p className="mt-5 text-xs leading-6 text-zinc-500">Your existing Nightlife KE profile stays the same. No new account or profile registration is required.</p>
+        <Link href="/community" className="mt-6 inline-block text-sm text-zinc-400 hover:text-white">Back to Nightlife KE</Link>
+      </section>
+    </main>
+  }
+
+  if (!link.active) {
+    return <main className="noise flex min-h-screen items-center justify-center px-5 py-12"><section className="glass w-full max-w-xl rounded-3xl p-8">
+      <h1 className="text-2xl font-black">Activate your affiliate link</h1>
+      <p className="mt-3 text-zinc-300">Your previous affiliate link is currently inactive. You can reactivate it and keep the same referral code.</p>
+      <form action={activateAffiliate} className="mt-6"><button className="rounded-xl bg-fuchsia-300 px-6 py-3 font-bold text-black">Reactivate affiliate link</button></form>
+    </section></main>
+  }
+
   const url = `https://nightlife.co.ke/?ref=${link.code}`
   return <main className="noise flex min-h-screen items-center justify-center px-5 py-12">
     <section className="glass w-full max-w-2xl rounded-3xl border border-fuchsia-300/20 p-8 sm:p-10">
