@@ -6,7 +6,8 @@ import { createClient } from '@/lib/supabase/client'
 
 export default function LoginPage() {
   const [authError, setAuthError] = useState('')
-  useEffect(() => { const params = new URLSearchParams(window.location.search); setAuthError(params.get('error') ?? ''); if (params.get('mode') === 'signup' || params.get('affiliate') === '1') setMode('signup') }, [])
+  const [affiliateSignup, setAffiliateSignup] = useState(false)
+  useEffect(() => { const params = new URLSearchParams(window.location.search); setAuthError(params.get('error') ?? ''); const isAffiliate = params.get('affiliate') === '1'; setAffiliateSignup(isAffiliate); if (params.get('mode') === 'signup' || isAffiliate) setMode('signup') }, [])
   const [mode, setMode] = useState<'signin' | 'signup'>('signin')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -97,7 +98,7 @@ export default function LoginPage() {
       <p className="mt-12 text-xs font-bold uppercase tracking-[.25em] text-lime-300">{mode === 'signin' ? 'The night starts here' : 'Join the scene'}</p>
       <h1 className="mt-3 text-4xl font-black tracking-tight">{mode === 'signin' ? 'Come on in.' : 'Create your account.'}</h1>
       <p className="mt-4 leading-7 text-zinc-400">{mode === 'signin' ? 'Sign in with your email and password to discover your scene.' : 'Register with your email address and create a secure password.'}</p>
-      {typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('affiliate') === '1' && mode === 'signup' && <p className="mt-4 rounded-xl border border-fuchsia-300/20 bg-fuchsia-300/5 p-3 text-sm leading-6 text-fuchsia-100">You’re signing up for the Nightlife KE affiliate programme. After setting up your profile, you’ll receive your own referral link and can earn KES 10 for every successful new signup through it.</p>}
+      {affiliateSignup && mode === 'signup' && <p className="mt-4 rounded-xl border border-fuchsia-300/20 bg-fuchsia-300/5 p-3 text-sm leading-6 text-fuchsia-100">You’re signing up for the Nightlife KE affiliate programme. After setting up your profile, you’ll receive your own referral link and can earn KES 10 for every successful new signup through it.</p>}
       {authError && <p role="alert" className="mt-5 rounded-xl border border-red-400/20 bg-red-400/10 p-3 text-sm text-red-200">{authError === 'configuration' ? 'Authentication is not configured correctly. Please try again later.' : 'Your email may already be confirmed. Try signing in; if that does not work, request a fresh confirmation email.'}</p>}
       {mode === 'signin' && <div className="mt-6 text-right"><Link href="/forgot-password" className="text-sm font-semibold text-lime-300 hover:underline">Forgot password?</Link></div>}
       <form onSubmit={submit} className="mt-8 space-y-4">
