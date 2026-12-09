@@ -20,6 +20,9 @@ export async function middleware(request: NextRequest) {
     },
   })
 
+
+  const { data } = await supabase.auth.getClaims()
+  const user = data?.claims
   const referralCode = request.nextUrl.searchParams.get('ref')?.trim()
   const affiliateApplication = request.nextUrl.searchParams.get('affiliate') === '1'
   const affiliateDb = supabase as any
@@ -31,9 +34,6 @@ export async function middleware(request: NextRequest) {
     }
   }
   if (affiliateApplication) response.cookies.set('nightlife_affiliate_apply', '1', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 })
-
-  const { data } = await supabase.auth.getClaims()
-  const user = data?.claims
   const pathname = request.nextUrl.pathname
   const protectedPath = pathname.startsWith('/discover') || pathname.startsWith('/onboarding')
   if (protectedPath && !user) {
