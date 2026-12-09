@@ -13,7 +13,7 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
 
   const { data: link } = await (supabase as any)
     .from('affiliate_links')
-    .select('code,label,active')
+    .select('id,code,label,active')
     .eq('owner_user_id', userId)
     .maybeSingle()
 
@@ -42,7 +42,7 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
   }
 
   const [{ data: referrals, count: referralCount }, { data: profile }] = await Promise.all([
-    (supabase as any).from('affiliate_signups').select('id,signed_up_at', { count: 'exact' }).eq('affiliate_link_id', (await (supabase as any).from('affiliate_links').select('id').eq('owner_user_id', userId).single()).data?.id ?? '' ).order('signed_up_at', { ascending: false }),
+    (supabase as any).from('affiliate_signups').select('id,signed_up_at', { count: 'exact' }).eq('affiliate_link_id', link.id).order('signed_up_at', { ascending: false }),
     (supabase as any).from('profiles').select('username,display_name').eq('id', userId).maybeSingle(),
   ])
   const successfulReferrals = referralCount ?? referrals?.length ?? 0
