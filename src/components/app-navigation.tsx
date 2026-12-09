@@ -5,7 +5,7 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useEffect, useState } from 'react'
 import { createClient } from '@/lib/supabase/client'
 
-type Member = { username: string | null; role: string | null }
+type Member = { username: string | null; role: string | null; affiliate: boolean }
 
 const primary = [
   { href: '/community', label: 'Home', icon: '⌂' },
@@ -25,6 +25,7 @@ const groups = [
   ]},
   { title: 'Your account', links: [
     { href: '/wallet', label: 'Wallet' },
+    ...(member.affiliate ? [{ href: '/affiliate', label: 'Affiliate progress' }] : []),
     { href: '/settings/account', label: 'Account settings' },
     { href: '/advertise', label: 'Advertise with us' },
   ]},
@@ -46,13 +47,14 @@ export default function AppNavigation() {
     supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return
       const userId = data.user.id
-      const [{ data: profile }, { data: admin }, { count }] = await Promise.all([
+      const [{ data: profile }, { data: admin }, { count }, { data: affiliate }] = await Promise.all([
         db.from('profiles').select('username').eq('id', userId).maybeSingle(),
         db.from('platform_admins').select('role').eq('user_id', userId).maybeSingle(),
         db.from('social_notifications').select('id', { count: 'exact', head: true }).eq('user_id', userId).is('read_at', null),
+        db.from('affiliate_links').select('id').eq('owner_user_id', userId).eq('active', true).maybeSingle(),
       ])
       if (!active) return
-      setMember({ username: profile?.username ?? null, role: admin?.role ?? null })
+      setMember({ username: profile?.username ?? null, role: admin?.role ?? null, affiliate: Boolean(affiliate) })
       setUnread(count ?? 0)
       channel = supabase.channel('nav-notifications:' + userId)
         .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'social_notifications', filter: 'user_id=eq.' + userId }, () => {
