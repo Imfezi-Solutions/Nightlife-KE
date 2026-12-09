@@ -2,9 +2,9 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
 import AffiliateCopyLink from './copy-link'
-import { activateAffiliate } from './actions'
+import { activateAffiliate, saveAffiliatePayoutPhone } from './actions'
 
-export default async function AffiliatePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default async function AffiliatePage({ searchParams }: { searchParams: Promise<{ error?: string; saved?: string }> }) {
   const params = await searchParams
   const supabase = await createClient()
   const { data: claims } = await supabase.auth.getClaims()
@@ -13,7 +13,7 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
 
   const { data: link } = await (supabase as any)
     .from('affiliate_links')
-    .select('id,code,label,active')
+    .select('id,code,label,active,payout_phone')
     .eq('owner_user_id', userId)
     .maybeSingle()
 
@@ -55,6 +55,17 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
       <p className="mt-2 text-sm text-zinc-400">{profile?.display_name || profile?.username || "Nightlife KE member"} · Your performance overview</p>
       <p className="mt-4 leading-7 text-zinc-300">Share this unique link with friends, followers and your audience. You earn <strong className="text-fuchsia-200">KES 10</strong> for every new member who completes registration through your link.</p>
       <AffiliateCopyLink url={url}/>
+      <div className="mt-6 rounded-2xl border border-white/10 bg-black/20 p-5">
+        <h2 className="text-lg font-bold">Payment details</h2>
+        <p className="mt-2 text-sm leading-6 text-zinc-400">Add the M-Pesa number where you would like to receive affiliate payments. You can update it whenever it changes.</p>
+        {params.saved === 'phone' && <p role="status" className="mt-3 text-sm text-emerald-300">Payment number saved.</p>}
+        {params.error === 'phone' && <p role="alert" className="mt-3 text-sm text-red-300">We could not save that number. Enter a valid Kenyan mobile number, such as 0712345678 or 254712345678.</p>}
+        <form action={saveAffiliatePayoutPhone} className="mt-4 flex flex-col gap-3 sm:flex-row">
+          <input name="payout_phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={link.payout_phone || ''} placeholder="e.g. 0712345678" required className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white" aria-label="M-Pesa payment phone number" />
+          <button type="submit" className="rounded-xl bg-fuchsia-300 px-5 py-3 text-sm font-bold text-black">Save payment number</button>
+        </form>
+        <p className="mt-3 text-xs leading-5 text-zinc-500">Your number is collected for affiliate payment purposes and is not displayed on your public profile. Saving a number does not mean a payout has been sent.</p>
+      </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Successful referrals</p><p className="mt-1 text-2xl font-black">{successfulReferrals.toLocaleString()}</p></div>
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Cumulative earnings</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES {totalEarnings.toLocaleString()}</p></div>
