@@ -65,7 +65,7 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
           <input name="payout_phone" type="tel" inputMode="tel" autoComplete="tel" defaultValue={link.payout_phone || ''} placeholder="e.g. 0712345678" required className="min-w-0 flex-1 rounded-xl border border-white/10 bg-black/30 px-4 py-3 text-sm text-white" aria-label="M-Pesa payment phone number" />
           <button type="submit" className="rounded-xl bg-fuchsia-300 px-5 py-3 text-sm font-bold text-black">Save payment number</button>
         </form>
-        <p className="mt-3 text-xs leading-5 text-zinc-500">Your number is collected for affiliate payment purposes and is not displayed on your public profile. Saving a number does not mean a payout has been sent.</p>
+        <p className="mt-3 text-xs leading-5 text-zinc-500">Your number is collected for affiliate payment purposes and is not displayed on your public profile. Affiliate payments are processed weekly to the M-Pesa number saved here. Keep it up to date.</p>
       </div>
       <div className="mt-6 grid gap-3 sm:grid-cols-2">
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Successful referrals</p><p className="mt-1 text-2xl font-black">{successfulReferrals.toLocaleString()}</p></div>
