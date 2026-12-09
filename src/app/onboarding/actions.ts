@@ -45,5 +45,5 @@ export async function saveProfile(formData: FormData) {
     }
     cookieStore.delete('nightlife_affiliate_apply')
   }
-  redirect('/community')
+  redirect(isAffiliateApplication ? '/affiliate' : '/community')
 }
