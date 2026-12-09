@@ -73,7 +73,7 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Current reward per successful signup</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES {currentCommission.toLocaleString()}</p></div>
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Attribution window</p><p className="mt-1 text-2xl font-black">30 days</p></div>
       </div>
-      <p className="mt-5 text-xs leading-6 text-zinc-500">Only unique new accounts that complete profile setup qualify. Link clicks and repeat or self-referrals do not earn commission. Your cumulative referrals and earnings are monitored by Nightlife KE.</p>
+      <p className="mt-5 text-xs leading-6 text-zinc-500">Only unique new accounts that complete profile setup qualify. Link clicks and repeat or self-referrals do not earn commission. Affiliate payouts are processed weekly to your saved M-Pesa number. The earnings shown are your cumulative commissions, not a confirmation that a payment has already been sent.</p>
       <div className="mt-7 flex flex-wrap gap-3"><Link href="/community" className="rounded-xl border border-white/10 px-5 py-3 text-sm font-semibold">Go to Nightlife KE</Link><a href={url} target="_blank" rel="noreferrer" className="rounded-xl border border-fuchsia-300/30 px-5 py-3 text-sm font-semibold text-fuchsia-200">Preview referral page</a></div>
     </section>
   </main>
