@@ -50,7 +50,7 @@ export default async function AdminPage(){
  ]):[{data:[]},{data:[]}]
  const affiliateOwners=[...new Set((affiliateLinks??[]).map((item:any)=>item.owner_user_id).filter(Boolean))]
  const {data:affiliateProfiles}=affiliateOwners.length?await admin.from('profiles').select('id,username,display_name').in('id',affiliateOwners):{data:[]}
- const affiliateProfileMap=new Map((affiliateProfiles??[]).map((p:any)=>[p.id,p]))
+ const affiliateProfileMap=new Map<string,any>((affiliateProfiles??[]).map((p:any)=>[p.id,p] as [string,any]))
  const affiliateSignupMap=new Map<string,any[]>()
  for(const signup of affiliateSignups??[]){const list=affiliateSignupMap.get(signup.affiliate_link_id)??[];list.push(signup);affiliateSignupMap.set(signup.affiliate_link_id,list)}
  const affiliateTotalSignups=(affiliateSignups??[]).length
