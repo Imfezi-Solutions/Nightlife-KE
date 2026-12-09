@@ -10,6 +10,8 @@ export async function activateAffiliate() {
   if (claimsError || !userId) redirect('/login?next=/affiliate')
 
   const db = supabase as any
+  const { data: programme } = await db.from('affiliate_program_settings').select('enabled,allow_new_affiliates').eq('singleton', true).maybeSingle()
+  if (!programme?.enabled) redirect('/affiliate?error=paused')
   const { data: existing, error: lookupError } = await db
     .from('affiliate_links')
     .select('id,active')
@@ -26,6 +28,8 @@ export async function activateAffiliate() {
     }
     redirect('/affiliate')
   }
+
+  if (!programme.allow_new_affiliates) redirect('/affiliate?error=closed')
 
   const { data: profile } = await db
     .from('profiles')
