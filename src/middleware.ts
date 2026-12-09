@@ -33,7 +33,7 @@ export async function middleware(request: NextRequest) {
       response.cookies.set('nightlife_ref', affiliate.code, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 30 })
     }
   }
-  if (affiliateApplication) response.cookies.set('nightlife_affiliate_apply', '1', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 })
+  if (affiliateApplication) response.cookies.set('nightlife_affiliate_apply', '1', { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'lax', path: '/', maxAge: 60 * 60 * 24 * 7 })
   const pathname = request.nextUrl.pathname
   const protectedPath = pathname.startsWith('/discover') || pathname.startsWith('/onboarding')
   if (protectedPath && !user) {
