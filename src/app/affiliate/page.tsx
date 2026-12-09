@@ -51,10 +51,13 @@ export default async function AffiliatePage({ searchParams }: { searchParams: Pr
   return <main className="noise flex min-h-screen items-center justify-center px-5 py-12">
     <section className="glass w-full max-w-2xl rounded-3xl border border-fuchsia-300/20 p-8 sm:p-10">
       <p className="text-xs font-black uppercase tracking-[.25em] text-fuchsia-300">Nightlife KE affiliate programme</p>
-      <h1 className="mt-3 text-3xl font-black sm:text-4xl">Your affiliate account</h1>\n      <p className="mt-2 text-sm text-zinc-400">{profile?.display_name || profile?.username || "Nightlife KE member"} · Your performance overview</p>
+      <h1 className="mt-3 text-3xl font-black sm:text-4xl">Your affiliate account</h1>
+      <p className="mt-2 text-sm text-zinc-400">{profile?.display_name || profile?.username || "Nightlife KE member"} · Your performance overview</p>
       <p className="mt-4 leading-7 text-zinc-300">Share this unique link with friends, followers and your audience. You earn <strong className="text-fuchsia-200">KES 10</strong> for every new member who completes registration through your link.</p>
       <AffiliateCopyLink url={url}/>
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">\n        <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Successful referrals</p><p className="mt-1 text-2xl font-black">{successfulReferrals.toLocaleString()}</p></div>\n        <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Cumulative earnings</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES {totalEarnings.toLocaleString()}</p></div>
+      <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Successful referrals</p><p className="mt-1 text-2xl font-black">{successfulReferrals.toLocaleString()}</p></div>
+        <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Cumulative earnings</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES {totalEarnings.toLocaleString()}</p></div>
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Reward per successful signup</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES 10</p></div>
         <div className="rounded-2xl bg-black/20 p-4"><p className="text-xs text-zinc-500">Attribution window</p><p className="mt-1 text-2xl font-black">30 days</p></div>
       </div>
