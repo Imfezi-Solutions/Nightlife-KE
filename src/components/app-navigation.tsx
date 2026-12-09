@@ -25,7 +25,6 @@ const groups = [
   ]},
   { title: 'Your account', links: [
     { href: '/wallet', label: 'Wallet' },
-    ...(member.affiliate ? [{ href: '/affiliate', label: 'Affiliate progress' }] : []),
     { href: '/settings/account', label: 'Account settings' },
     { href: '/advertise', label: 'Advertise with us' },
   ]},
@@ -73,8 +72,13 @@ export default function AppNavigation() {
   if (!member || ['/login', '/age-gate', '/verify-age', '/onboarding'].some(p => pathname.startsWith(p))) return null
   const links = groups.map((group, index) => ({
     ...group,
-    links: index === 2 && member.username
-      ? [group.links[0], { href: '/profile/' + member.username, label: 'My profile' }, ...group.links.slice(1)]
+    links: index === 2
+      ? [
+          group.links[0],
+          ...(member.username ? [{ href: '/profile/' + member.username, label: 'My profile' }] : []),
+          ...(member.affiliate ? [{ href: '/affiliate', label: 'Affiliate progress' }] : []),
+          ...group.links.slice(1),
+        ]
       : [...group.links],
   }))
   async function signOut() {
