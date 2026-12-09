@@ -44,6 +44,17 @@ export default async function AdminPage(){
   admin.from('profiles').select('id,username,display_name,avatar_url,bio,created_at').order('created_at',{ascending:false}).limit(100),
   admin.from('clubs').select('id,name,slug,status,visibility,capacity,created_at,created_by').order('created_at',{ascending:false}).limit(100),
  ]):[{data:[]},{data:[]}]
+ const [{data:affiliateLinks},{data:affiliateSignups}]=role==='super_admin'?await Promise.all([
+  admin.from('affiliate_links').select('id,owner_user_id,code,label,active,created_at').order('created_at',{ascending:false}),
+  admin.from('affiliate_signups').select('id,affiliate_link_id,user_id,signed_up_at').order('signed_up_at',{ascending:false}),
+ ]):[{data:[]},{data:[]}]
+ const affiliateOwners=[...new Set((affiliateLinks??[]).map((item:any)=>item.owner_user_id).filter(Boolean))]
+ const {data:affiliateProfiles}=affiliateOwners.length?await admin.from('profiles').select('id,username,display_name').in('id',affiliateOwners):{data:[]}
+ const affiliateProfileMap=new Map<string,any>((affiliateProfiles??[]).map((p:any)=>[p.id,p] as [string,any]))
+ const affiliateSignupMap=new Map<string,any[]>()
+ for(const signup of affiliateSignups??[]){const list=affiliateSignupMap.get(signup.affiliate_link_id)??[];list.push(signup);affiliateSignupMap.set(signup.affiliate_link_id,list)}
+ const affiliateTotalSignups=(affiliateSignups??[]).length
+ const affiliateTotalEarnings=affiliateTotalSignups*10
  const stats=[['Users',users.count??0],['Clubs',clubs.count??0],['Rooms',rooms.count??0],['Open reports',pendingReports.count??0],['Pending payments',pendingPayments.count??0]]
  return <main className="mx-auto min-h-screen max-w-6xl px-4 py-8 sm:px-6">
   
@@ -62,6 +73,10 @@ export default async function AdminPage(){
       </div>
       <p className="mt-4 text-sm leading-6 text-zinc-400">This is the owner account for Nightlife KE. Administrator access is locked to this one verified account; no other administrator accounts can be added.</p>
       {adminProfile?.username && <Link href={`/profile/${adminProfile.username}`} className="mt-4 inline-flex rounded-xl border border-white/10 px-4 py-2 text-sm font-semibold">View your public profile</Link>}
+     </section>
+     <section id="affiliate-performance" className="glass mt-8 rounded-3xl border border-fuchsia-300/20 p-6">
+      <div className="flex flex-wrap items-end justify-between gap-4"><div><p className="text-xs font-black uppercase tracking-[.2em] text-fuchsia-300">Affiliate programme</p><h2 className="mt-2 text-2xl font-black">Marketer earnings</h2><p className="mt-1 text-sm text-zinc-400">KES 10 for each unique successful profile registration attributed to an affiliate link.</p></div><div className="rounded-2xl bg-fuchsia-300/10 px-5 py-3"><p className="text-xs text-zinc-400">Total earned across affiliates</p><p className="mt-1 text-2xl font-black text-fuchsia-200">KES {affiliateTotalEarnings.toLocaleString()}</p><p className="text-xs text-zinc-400">{affiliateTotalSignups.toLocaleString()} successful referrals</p></div></div>
+      <div className="mt-5 space-y-3">{(affiliateLinks??[]).length?(affiliateLinks??[]).map((link:any)=>{const referrals=affiliateSignupMap.get(link.id)??[];const owner=link.owner_user_id?affiliateProfileMap.get(link.owner_user_id):null;const shareUrl=`https://nightlife.co.ke/?ref=${link.code}`;return <article key={link.id} className="rounded-2xl border border-white/10 p-4"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="font-bold">{owner?.display_name||owner?.username||link.label}</p><p className="mt-1 text-xs text-zinc-500">{owner?.username?('@'+owner.username+' · '):''}{link.code}</p><a href={shareUrl} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs text-fuchsia-200 underline">{shareUrl}</a></div><span className={`rounded-full border px-3 py-1 text-xs ${link.active?'border-lime-300/30 text-lime-200':'border-white/10 text-zinc-500'}`}>{link.active?'Active':'Paused'}</span></div><div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-xl bg-black/20 p-3"><p className="text-xs text-zinc-500">Successful signups</p><p className="mt-1 text-xl font-black">{referrals.length.toLocaleString()}</p></div><div className="rounded-xl bg-black/20 p-3"><p className="text-xs text-zinc-500">Cumulative earnings</p><p className="mt-1 text-xl font-black text-fuchsia-200">KES {(referrals.length*10).toLocaleString()}</p></div></div></article>}) : <p className="rounded-xl border border-white/10 p-5 text-sm text-zinc-500">No affiliate links have been issued yet.</p>}</div>
      </section>
      <OwnerControls profile={adminProfile as any} users={(directoryProfiles ?? []) as any} clubs={(managedClubs ?? []) as any} />
      <AdminRevenue />

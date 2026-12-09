@@ -26,11 +26,24 @@ export async function saveProfile(formData: FormData) {
   const { data: savedProfile, error } = await supabase.from('profiles').update({ ...parsed.data, ...(avatar_url ? { avatar_url } : {}), updated_at: new Date().toISOString() }).eq('id', claimsData.claims.sub).select('id,username,display_name').maybeSingle()
   if (error || !savedProfile || savedProfile.username !== parsed.data.username || savedProfile.display_name !== parsed.data.display_name) redirect('/onboarding?error=save')
   const cookieStore = await cookies()
+  const affiliateDb = supabase as any
   const referralCode = cookieStore.get('nightlife_ref')?.value
   if (referralCode) {
-    const { data: affiliate } = await (supabase as any).from('affiliate_links').select('id').eq('code', referralCode).eq('active', true).maybeSingle()
-    if (affiliate) await (supabase as any).from('affiliate_signups').upsert({ affiliate_link_id: affiliate.id, user_id: claimsData.claims.sub }, { onConflict: 'affiliate_link_id,user_id' })
+    const { data: affiliate } = await affiliateDb.from('affiliate_links').select('id,owner_user_id').eq('code', referralCode).eq('active', true).maybeSingle()
+    if (affiliate && affiliate.owner_user_id !== claimsData.claims.sub) {
+      await affiliateDb.from('affiliate_signups').upsert({ affiliate_link_id: affiliate.id, user_id: claimsData.claims.sub }, { onConflict: 'affiliate_link_id,user_id' })
+    }
     cookieStore.delete('nightlife_ref')
   }
-  redirect('/community')
+  const isAffiliateApplication = cookieStore.get('nightlife_affiliate_apply')?.value === '1'
+  if (isAffiliateApplication) {
+    const { data: existingLink } = await affiliateDb.from('affiliate_links').select('id').eq('owner_user_id', claimsData.claims.sub).maybeSingle()
+    if (!existingLink) {
+      const code = `${parsed.data.username.toLowerCase().replace(/[^a-z0-9_-]/g, '')}-${crypto.randomUUID().replace(/-/g, '').slice(0, 8)}`
+      const { error: affiliateError } = await affiliateDb.from('affiliate_links').insert({ owner_user_id: claimsData.claims.sub, code, label: parsed.data.display_name, active: true })
+      if (affiliateError) redirect('/onboarding?error=affiliate')
+    }
+    cookieStore.delete('nightlife_affiliate_apply')
+  }
+  redirect(isAffiliateApplication ? '/affiliate' : '/community')
 }
